@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>와이어프레임</title>
+<style>
+:root{--bg:#eeeeee;--ln:#595959;--tx:#222;--on:#cfcfcf}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#fff}
+body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--tx);font-size:14px}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:none}
+button{cursor:pointer}
+
+/* 휴대폰 프레임 (PDF 모양 그대로) */
+#phone{position:relative;width:100%;max-width:400px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+@media (min-width:500px){
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+  #phone{width:375px;height:812px;border:1.5px solid var(--ln);border-radius:56px}
+}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:28px 22px}
+.scr.on{display:flex}
+.scroll{overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* 공통 박스 */
+.bx{border:1.2px solid var(--ln);border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.bx.sel,.bx:active{background:var(--on)}
+.panel{border:1.2px solid var(--ln);border-radius:34px;background:var(--bg)}
+.center{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:6px;font-size:16px}
+.mini{font-size:9px;line-height:1.05}
+.heart{font-size:22px;color:#e00;line-height:1}
+.heart.off{color:transparent;-webkit-text-stroke:1.3px var(--ln)}
+
+/* 스피너 */
+.spin{width:30px;height:30px;border:2px solid #ccc;border-top-color:var(--ln);border-radius:50%;animation:s .8s linear infinite;margin-top:24px}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* 로그인 / 회원가입 */
+.inp{width:100%;height:44px;border:1.2px solid var(--ln);border-radius:9px;background:var(--bg);padding:0 12px;font-size:14px}
+.inp::placeholder{color:#888}
+.form{display:flex;flex-direction:column;gap:9px;width:100%}
+.lbl{font-size:12px;color:#555;margin:6px 2px -4px}
+.links{display:flex;justify-content:center;gap:10px;font-size:13px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px}
+.chk input{width:15px;height:15px;accent-color:#595959}
+.msg{font-size:12px;min-height:15px;color:#555}
+
+/* 홈 */
+.logo-s{width:82px;height:32px;margin:0 auto 10px;font-size:12px;flex-shrink:0}
+.search{position:relative;display:flex;align-items:center;height:38px;border:1.2px solid var(--ln);border-radius:9px;padding:0 6px 0 14px;flex-shrink:0}
+.search input{flex:1;font-size:20px;min-width:0}
+.search input::placeholder{color:var(--tx)}
+.search .bx{width:66px;height:24px;font-size:11px;border-radius:5px}
+.drop{position:absolute;left:-1px;right:-1px;top:40px;z-index:9;border:1.2px solid var(--ln);border-radius:9px;background:var(--bg);padding:8px;display:none;flex-direction:column;gap:6px}
+.drop.on{display:flex}
+.drop .bx{width:100%;height:30px;font-size:12px}
+.list{flex:1;margin:10px 4px 10px;padding:6px 12px 14px;display:flex;flex-direction:column;min-height:0}
+.list .top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.list .top .bx{width:66px;height:22px;font-size:12px;border-radius:5px}
+.cards{flex:1;display:flex;flex-direction:column;gap:9px}
+.card{display:flex;gap:6px;border:1.2px solid var(--ln);border-radius:16px;padding:6px;height:92px;flex-shrink:0;cursor:pointer}
+.card .ph{width:74px;border-radius:13px;font-size:13px}
+.card .r{flex:1;display:flex;flex-direction:column;gap:3px;padding-top:4px}
+.card .r .tags{display:flex;justify-content:flex-end;gap:0}
+.card .r .tags .bx{width:52px;height:15px;border-radius:5px}
+.card .r .nm{height:22px;font-size:11px;border-radius:6px}
+.card .r .lc{height:12px;font-size:10px;border-radius:2px}
+.card .r .hrt{display:flex;justify-content:flex-end;font-size:14px}
+.nav{display:flex;justify-content:space-around;align-items:center;border:1.2px solid var(--ln);border-radius:16px;height:82px;margin:0 -12px -10px;flex-shrink:0}
+.nav .bx{width:52px;height:52px;border-radius:12px;font-size:11px}
+.nav .bx.v{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-2px;font-size:10px}
+
+/* 가게 화면 */
+.hero{height:105px;border-radius:16px;font-size:18px;flex-shrink:0}
+.nameRow{height:44px;margin-top:8px;padding:0 6px 0 12px;justify-content:space-between;gap:4px;font-size:18px;flex-shrink:0}
+.nameRow .s{width:24px;height:26px;border-radius:5px}
+.nameRow .grp{display:flex;align-items:center;gap:4px}
+.wide{height:44px;margin-top:8px;font-size:18px;flex-shrink:0}
+.menuPanel{margin-top:16px;padding:12px 10px 10px;flex-shrink:0}
+.menuPanel .cat{height:30px;margin:0 2px 10px;font-size:18px}
+.food{display:flex;gap:7px;border:1.2px solid var(--ln);border-radius:16px;padding:7px;margin-top:-1px;cursor:pointer}
+.food:first-of-type{margin-top:0}
+.food.sel{background:var(--on)}
+.food .fp{width:90px;height:82px;border-radius:12px;font-size:13px}
+.food .fr{flex:1;display:flex;flex-direction:column;gap:4px}
+.food .fr .t{display:flex;gap:4px}
+.food .fr .t .n{width:16px;height:18px;border-radius:4px}
+.food .fr .t .p{flex:1;height:18px;font-size:14px;border-radius:5px}
+.food .fr .d{flex:1;font-size:13px}
+
+/* 상세: 시간 / 테이블 */
+.timePanel{padding:12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:30px;flex-shrink:0}
+.timePanel .bx{height:44px;font-size:17px}
+.tablePanel{margin-top:10px;padding:16px 14px;border-radius:34px;flex-shrink:0;position:relative}
+.tgrid{display:grid;grid-template-columns:52px 52px 1fr;grid-auto-rows:62px;gap:14px 26px;position:relative}
+.tgrid .t{border:1.2px solid var(--ln);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;font-family:Arial,sans-serif;cursor:pointer;border-radius:0}
+.tgrid .t.one{width:44px;height:48px;justify-self:end;align-self:center}
+.tgrid .t.two{width:46px;height:48px}
+.tgrid .t.six{grid-column:span 2;grid-row:span 2;width:auto;height:112px}
+.tgrid .t.sel{background:var(--on)}
+.tgrid .t.x{background:#bdbdbd;color:#777;cursor:not-allowed}
+.reviewPanel{margin-top:16px;padding:22px;border-radius:34px;flex:1;min-height:250px;display:flex}
+.reviewPanel>.bx{flex:1;border-radius:26px;font-size:18px;flex-direction:column;gap:10px;padding:16px;justify-content:flex-start}
+.rv{width:100%;border:1.2px solid var(--ln);border-radius:9px;padding:8px;font-size:12px;text-align:left}
+.bottomBtn{height:34px;margin-top:10px;font-size:18px;flex-shrink:0}
+
+/* 예약 */
+.rsv-cat{height:34px;width:216px;margin:-14px auto 10px;font-size:22px;border-radius:7px;flex-shrink:0}
+.next{position:absolute;left:0;right:8px;bottom:6px;height:72px;font-size:24px;border-radius:12px}
+.step{border-radius:14px;font-size:15px;flex-direction:column}
+
+/* 시트 */
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.25);display:none;align-items:flex-end;z-index:20;border-radius:inherit;overflow:hidden}
+.sheet.on{display:flex}
+.sheet .in{width:100%;background:var(--bg);border-top:1.2px solid var(--ln);border-radius:30px 30px 0 0;padding:22px;display:flex;flex-direction:column;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts .bx{height:32px;padding:0 12px;font-size:13px}
+.ttl{font-size:16px;text-align:center}
+.cap{font-size:12px;color:#555}
+textarea.inp{height:90px;padding:10px;resize:none}
+.stars{display:flex;justify-content:center;gap:6px;font-size:28px}
+.stars button{color:#bbb}.stars button.on{color:#595959}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);border:1.2px solid var(--ln);background:#fff;border-radius:9px;padding:8px 14px;font-size:13px;display:none;z-index:30;white-space:nowrap}
+.toast.on{display:block}
+.back{position:absolute;top:22px;left:18px;font-size:18px;z-index:5;width:30px;height:30px}
+</style>
+</head>
+<body>
+<div id="phone">
+
+<!-- 1. 입장 화면 -->
+<section class="scr on" id="s-splash">
+  <div class="center">입장 화면<br>로고<div class="spin"></div></div>
+</section>
+
+<!-- 2. 로그인 화면 -->
+<section class="scr" id="s-login">
+  <div class="center" style="padding:0 46px">
+    <div class="bx" style="width:110px;height:44px;margin-bottom:24px">로고</div>
+    <form class="form" id="loginForm">
+      <input class="inp" id="lid" placeholder="아이디" autocomplete="username">
+      <input class="inp" id="lpw" type="password" placeholder="비번" autocomplete="current-password">
+      <label class="chk"><input type="checkbox" id="lsave">아이디 자동입력</label>
+      <div class="msg" id="lmsg"></div>
+      <button class="bx" type="submit" style="height:40px">로그인</button>
+    </form>
+    <div class="links"><button onclick="go('signup')">회원가입</button>|<button onclick="openSheet('find')">아이디.비밀번호 찾기</button></div>
+    <div class="cap" style="margin-top:22px">외부 연동 로그인</div>
+    <div style="display:flex;gap:8px">
+      <button class="bx" style="width:44px;height:44px;border-radius:50%" onclick="ext('카카오')">K</button>
+      <button class="bx" style="width:44px;height:44px;border-radius:50%" onclick="ext('네이버')">N</button>
+      <button class="bx" style="width:44px;height:44px;border-radius:50%" onclick="ext('구글')">G</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 회원가입 화면 -->
+<section class="scr" id="s-signup">
+  <button class="back" onclick="go('login')">←</button>
+  <div class="center" style="padding:0 30px">
+    <div style="margin-bottom:10px">회원가입 화면</div>
+    <form class="form" id="signForm" novalidate>
+      <div style="display:flex;gap:6px"><input class="inp" id="sid" placeholder="아이디"><button type="button" class="bx" style="width:84px;font-size:12px" onclick="dup()">중복확인</button></div>
+      <div class="msg" id="sidm"></div>
+      <input class="inp" id="snick" placeholder="닉네임 (선택)">
+      <input class="inp" id="spw" type="password" placeholder="비밀번호" autocomplete="new-password">
+      <input class="inp" id="spw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password">
+      <input class="inp" id="semail" type="email" placeholder="이메일">
+      <input class="inp" id="sphone" type="tel" placeholder="전화번호">
+      <div class="msg" id="smsg"></div>
+      <button class="bx" type="submit" style="height:40px">회원가입</button>
+    </form>
+  </div>
+</section>
+
+<!-- 4. 메인 화면 -->
+<section class="scr" id="s-home" style="padding:12px 24px 10px">
+  <div class="bx logo-s">로고</div>
+  <div class="search">
+    <input id="q" placeholder="검색창" autocomplete="off">
+    <button class="bx" onclick="openSheet('filter')">필터</button>
+    <div class="drop" id="drop"></div>
+  </div>
+  <div class="panel list">
+    <div class="top"><button class="bx" id="sortBtn" onclick="cycleSort()">정렬</button></div>
+    <div class="cards scroll" id="cards"></div>
+  </div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- 5. 찜 -->
+<section class="scr" id="s-wish" style="padding:12px 24px 10px">
+  <div class="bx logo-s">찜</div>
+  <div class="panel list"><div class="cards scroll" id="wcards"></div></div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- 6. 방문 이력 -->
+<section class="scr" id="s-hist" style="padding:12px 24px 10px">
+  <div class="bx logo-s">방문 이력</div>
+  <div class="panel list"><div class="cards scroll" id="hcards"></div></div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- 7. 마이페이지 -->
+<section class="scr" id="s-my" style="padding:12px 24px 10px">
+  <div class="bx logo-s">마이페이지</div>
+  <div class="panel list" style="gap:10px;padding:20px 16px">
+    <div class="bx" style="height:90px;flex-direction:column;gap:4px" id="myInfo">내 정보</div>
+    <div class="bx" style="height:44px" onclick="go('wish')">찜 목록</div>
+    <div class="bx" style="height:44px" onclick="go('hist')">방문 이력</div>
+    <div style="flex:1"></div>
+    <button class="bx" style="height:44px" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="nav" data-nav></div>
+</section>
+
+<!-- 8. 가게 화면 -->
+<section class="scr scroll" id="s-store" style="padding:22px 20px 22px">
+  <div class="bx hero" onclick="go('home')" id="stHero">대표 사진</div>
+  <div class="bx nameRow"><span id="stName">가게 이름</span><span class="grp"><span class="bx s mini" id="stStar">별<br>점</span><span class="bx s mini" id="stWish">찜<br>수</span><button class="heart" id="stHeart" onclick="toggleWish(cur)">♥</button></span></div>
+  <button class="bx wide" onclick="startReserve()">예약</button>
+  <div class="panel menuPanel">
+    <button class="bx cat" id="stCat" onclick="nextCat()">카테고리</button>
+    <div id="stFoods"></div>
+  </div>
+  <button class="bx wide" style="margin:14px 8px 0" onclick="go('detail')">테이블 버튼</button>
+  <button class="bx" style="height:66px;margin-top:14px;font-size:20px;border-radius:12px;flex-shrink:0" onclick="go('review')">리뷰</button>
+</section>
+
+<!-- 9. 가게 화면 자세히 0 : 시간 + 테이블 -->
+<section class="scr scroll" id="s-detail" style="padding:16px 20px 18px">
+  <button class="back" style="top:2px;left:4px" onclick="go('store')">←</button>
+  <div class="panel timePanel" id="dTimes"></div>
+  <div class="panel tablePanel"><div class="tgrid" id="dTables"></div></div>
+  <div style="flex:1"></div>
+  <button class="bx bottomBtn" onclick="startReserve()">예약</button>
+</section>
+
+<!-- 10. 가게 화면 자세히 1 : 테이블 + 리뷰 들 -->
+<section class="scr scroll" id="s-review" style="padding:24px 26px 18px">
+  <button class="back" style="top:2px;left:4px" onclick="go('store')">←</button>
+  <div class="panel tablePanel" style="margin-top:0"><div class="tgrid" id="rTables"></div></div>
+  <div class="panel reviewPanel"><div class="bx" id="rList">리뷰 들</div></div>
+  <button class="bx bottomBtn" onclick="openReview()">리뷰쓰기</button>
+</section>
+
+<!-- 11. 예약 버튼 누를시 화면 : 음식선택1 -->
+<section class="scr" id="s-r1" style="padding:24px 30px 0 20px">
+  <button class="back" style="top:2px;left:4px" onclick="go('store')">←</button>
+  <button class="bx rsv-cat" style="margin-top:0" id="rCat" onclick="nextCat(true)">카테고리</button>
+  <div class="scroll" style="flex:1;display:flex;flex-direction:column;gap:18px;padding:0 0 90px 8px" id="rFoods"></div>
+  <button class="bx next" onclick="go('r2')">다음</button>
+</section>
+
+<!-- 12. 예약 : 시간 선택3 / 자리 선택2 -->
+<section class="scr" id="s-r2" style="padding:44px 30px 24px">
+  <button class="back" onclick="go('r1')">←</button>
+  <div class="bx step" style="height:104px;justify-content:flex-start;padding:16px 10px 10px" >
+    <div style="margin-bottom:8px">시간 선택3</div>
+    <div class="scroll" style="display:flex;gap:5px;width:100%;overflow-x:auto" id="r2Times"></div>
+  </div>
+  <div class="step" style="flex:1;display:flex;align-items:center;justify-content:center;margin-top:16px">
+    <div style="font-size:15px;margin-bottom:12px">자리 선택2</div>
+    <div class="tgrid" id="r2Tables" style="transform:scale(.92)"></div>
+  </div>
+  <button class="bx bottomBtn" onclick="confirmRes()">예약하기</button>
+</section>
+
+<!-- 시트들 -->
+<div class="sheet" id="sh-filter" onclick="if(event.target===this)closeSheet()">
+  <div class="in">
+    <div class="ttl">필터</div>
+    <div class="cap">이용 가능 시간</div>
+    <div class="opts" id="fTime"></div>
+    <div class="cap">종류</div>
+    <div class="opts" id="fCat"></div>
+    <button class="bx" style="height:40px;margin-top:6px" onclick="closeSheet();renderHome()">적용</button>
+  </div>
+</div>
+<div class="sheet" id="sh-find" onclick="if(event.target===this)closeSheet()">
+  <div class="in">
+    <div class="ttl">아이디.비밀번호 찾기</div>
+    <input class="inp" id="femail" placeholder="이메일">
+    <div class="msg" id="fmsg"></div>
+    <button class="bx" style="height:40px" onclick="find()">찾기</button>
+  </div>
+</div>
+<div class="sheet" id="sh-review" onclick="if(event.target===this)closeSheet()">
+  <div class="in">
+    <div class="ttl">리뷰쓰기</div>
+    <div class="cap">별점</div>
+    <div class="stars" id="stars"></div>
+    <div class="cap">내용</div>
+    <textarea class="inp" id="rvText" placeholder="리뷰 내용"></textarea>
+    <button class="bx" style="height:40px" onclick="saveReview()">등록</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const STORES=[
+ {id:1,name:'정담 한상',cat:'한식',loc:'강남구 테헤란로',star:4.8,wish:128,rec:9,open:11,close:22,menu:[['메인','불고기 정식',18000,'한우 불고기와 반찬'],['메인','된장찌개',11000,'차돌 된장찌개'],['사이드','해물파전',16000,'바삭한 파전'],['음료','식혜',4000,'직접 담근 식혜']]},
+ {id:2,name:'트라토리아',cat:'양식',loc:'강남구 압구정로',star:4.6,wish:231,rec:8,open:11,close:23,menu:[['파스타','크림 파스타',24000,'트러플 크림'],['파스타','봉골레',21000,'바지락, 화이트와인'],['피자','마르게리타',22000,'화덕 피자'],['음료','하우스 와인',9000,'글라스']]},
+ {id:3,name:'스시 하루',cat:'일식',loc:'강남구 도산대로',star:4.9,wish:302,rec:10,open:12,close:22,menu:[['코스','런치 오마카세',55000,'스시 10피스'],['코스','디너 오마카세',110000,'스시 14피스'],['단품','연어 덮밥',17000,'숙성 연어'],['단품','우동',9000,'붓카케 우동']]},
+ {id:4,name:'홍운 반점',cat:'중식',loc:'강남구 논현로',star:4.4,wish:87,rec:7,open:11,close:21,menu:[['면','짜장면',8000,'옛날 짜장'],['면','짬뽕',10000,'해물 짬뽕'],['요리','탕수육',24000,'찹쌀 탕수육'],['요리','군만두',7000,'수제 만두']]},
+ {id:5,name:'숯불집 화로',cat:'한식',loc:'강남구 역삼로',star:4.7,wish:187,rec:6,open:16,close:24,menu:[['고기','삼겹살',17000,'숙성 삼겹살'],['고기','양념 갈비',28000,'수제 양념'],['식사','냉면',9000,'물/비빔']]},
+ {id:6,name:'딤섬 하우스',cat:'중식',loc:'강남구 봉은사로',star:4.6,wish:110,rec:5,open:11,close:22,menu:[['딤섬','하가우',9000,'새우 딤섬'],['딤섬','샤오롱바오',9500,'소룡포'],['요리','XO 볶음밥',15000,'XO 소스']]},
+];
+// PDF 배치 그대로: 2 2 1 / 2 2 1 / 6 1 / (6) 1 / 6 1 / (6) 1
+const TABLES=[['A1',2,'two'],['A2',2,'two'],['B1',1,'one'],['A3',2,'two'],['A4',2,'two'],['B2',1,'one'],['C1',6,'six'],['B3',1,'one'],['B4',1,'one'],['C2',6,'six'],['B5',1,'one'],['B6',1,'one']];
+const TIMES=['11:00','12:00','13:00','14:00','17:00','18:00','19:00','20:00','21:00','22:00'];
+const SORTS=[['정렬','rec'],['별점순','star'],['찜순','wish'],['추천순','rec']];
+const FT=['점심','저녁','심야'],FC=['한식','양식','일식','중식'];
+
+const MEM={};
+const LS={get(k,d){try{const v=localStorage.getItem('wf_'+k);return v?JSON.parse(v):d}catch{return k in MEM?MEM[k]:d}},set(k,v){MEM[k]=v;try{localStorage.setItem('wf_'+k,JSON.stringify(v))}catch{}}};
+let users=LS.get('users',{demo:{pw:'demo1234',nick:'데모',email:'demo@demo.com',phone:'010-0000-0000'}});
+let me=LS.get('me',null),wishes=LS.get('wishes',[3]),recent=LS.get('recent',['스시','파스타','짜장면']),reviews=LS.get('reviews',{}),hist=LS.get('hist',[]);
+const save=()=>{['users','me','wishes','recent','reviews','hist'].forEach(k=>LS.set(k,eval(k)))};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+
+/* ---------- 화면 이동 ---------- */
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  closeSheet();
+  if(['home','wish','hist','my'].includes(id))nav(id);
+  ({home:renderHome,wish:renderWish,hist:renderHist,my:renderMy,store:renderStore,detail:renderDetail,review:renderReview,r1:renderR1,r2:renderR2,login:initLogin})[id]?.();
+}
+function nav(a){
+  document.querySelectorAll('[data-nav]').forEach(n=>n.innerHTML=
+   `<button class="bx ${a==='home'?'sel':''}" onclick="go('home')">홈</button>
+    <button class="bx ${a==='wish'?'sel':''}" onclick="go('wish')">찜</button>
+    <button class="bx v ${a==='hist'?'sel':''}" onclick="go('hist')">방문이력</button>
+    <button class="bx v ${a==='my'?'sel':''}" onclick="go('my')">마이페이지</button>`);
+}
+setTimeout(()=>go(me?'home':'login'),1500);
+
+/* ---------- 로그인 ---------- */
+function initLogin(){const s=LS.get('saved','');$('#lid').value=s;$('#lsave').checked=!!s;$('#lpw').value='';$('#lmsg').textContent=''}
+$('#loginForm').onsubmit=e=>{e.preventDefault();const id=$('#lid').value.trim(),u=users[id];
+  if(!u||u.pw!==$('#lpw').value){$('#lmsg').textContent='아이디 또는 비번이 틀렸습니다 (데모: demo / demo1234)';return}
+  LS.set('saved',$('#lsave').checked?id:'');me=id;save();go('home')};
+function ext(p){me=p;users[p]=users[p]||{pw:'',nick:p+' 사용자',email:'',phone:''};save();toast(p+' 로그인');go('home')}
+function find(){const e=$('#femail').value.trim();const f=Object.entries(users).find(([k,u])=>u.email===e);$('#fmsg').textContent=f?'아이디: '+f[0]+' · 비밀번호 재설정 메일 발송':'가입된 이메일이 없습니다'}
+
+/* ---------- 회원가입 ---------- */
+let okId='';
+function dup(){const v=$('#sid').value.trim();if(!/^\w{4,16}$/.test(v)){$('#sidm').textContent='영문/숫자 4~16자';okId='';return}
+  if(users[v]){$('#sidm').textContent='이미 사용 중인 아이디';okId='';return}$('#sidm').textContent='사용 가능한 아이디';okId=v}
+$('#sid').oninput=()=>{okId='';$('#sidm').textContent=''};
+$('#signForm').onsubmit=e=>{e.preventDefault();const id=$('#sid').value.trim(),pw=$('#spw').value,m=$('#smsg');
+  if(okId!==id)return m.textContent='아이디 중복확인을 해주세요';
+  if(pw.length<4)return m.textContent='비밀번호를 4자 이상 입력해주세요';
+  if(pw!==$('#spw2').value)return m.textContent='비밀번호 확인이 일치하지 않습니다';
+  if(!/\S+@\S+\.\S+/.test($('#semail').value))return m.textContent='이메일을 확인해주세요';
+  if($('#sphone').value.replace(/\D/g,'').length<10)return m.textContent='전화번호를 확인해주세요';
+  users[id]={pw,nick:$('#snick').value.trim(),email:$('#semail').value.trim(),phone:$('#sphone').value};save();
+  e.target.reset();okId='';m.textContent='';$('#sidm').textContent='';LS.set('saved',id);toast('회원가입 완료');go('login')};
+
+/* ---------- 메인 ---------- */
+let sortI=0,fT=[],fC=[],query='';
+function cardHtml(s,extra){const w=wishes.includes(s.id);
+  return `<div class="card" onclick="openStore(${s.id})"><div class="bx ph">사진</div><div class="r">
+    <div class="tags"><span class="bx mini" style="width:46px">찜 ${s.wish+(w?1:0)}</span><span class="bx mini" style="width:30px">★${avg(s)}</span></div>
+    <div class="bx nm">${esc(s.name)}</div><div class="bx lc">${extra||esc(s.loc)}</div>
+    <div class="hrt"><button class="heart ${w?'':'off'}" style="font-size:15px" onclick="event.stopPropagation();toggleWish(${s.id})">♥</button></div></div></div>`}
+function avg(s){const r=reviews[s.id]||[];return r.length?((s.star*20+r.reduce((a,x)=>a+x.s,0))/(20+r.length)).toFixed(1):s.star}
+function renderHome(){
+  const key=SORTS[sortI][1];$('#sortBtn').textContent=SORTS[sortI][0];
+  let l=STORES.filter(s=>(!fC.length||fC.includes(s.cat))&&(!fT.length||fT.some(t=>t==='점심'?s.open<=12:t==='저녁'?s.close>=20:s.close>22))&&(!query||(s.name+s.cat+s.loc+s.menu.map(m=>m[1]).join()).includes(query)));
+  l.sort((a,b)=>key==='star'?avg(b)-avg(a):key==='wish'?b.wish-a.wish:b.rec-a.rec);
+  $('#cards').innerHTML=l.map(s=>cardHtml(s)).join('')||'<div class="bx" style="height:60px">검색 결과 없음</div>';
+}
+function cycleSort(){sortI=sortI%3+1;renderHome()}
+const q=$('#q'),drop=$('#drop');
+function renderDrop(){drop.innerHTML='<div class="cap">이전 검색 기록</div>'+(recent.map(r=>`<button class="bx" onmousedown="event.preventDefault();search('${esc(r)}')">${esc(r)}</button>`).join('')||'<div class="cap">없음</div>')}
+q.onfocus=()=>{renderDrop();drop.classList.add('on')};
+q.onblur=()=>drop.classList.remove('on');
+q.oninput=()=>{query=q.value.trim();renderHome()};
+q.onkeydown=e=>{if(e.key==='Enter')search(q.value.trim())};
+function search(v){q.value=v;query=v;if(v){recent=[v,...recent.filter(x=>x!==v)].slice(0,5);save()}q.blur();renderHome()}
+function renderFilter(){
+  $('#fTime').innerHTML=FT.map(t=>`<button class="bx ${fT.includes(t)?'sel':''}" onclick="tg(fT,'${t}')">${t}</button>`).join('');
+  $('#fCat').innerHTML=FC.map(t=>`<button class="bx ${fC.includes(t)?'sel':''}" onclick="tg(fC,'${t}')">${t}</button>`).join('');
+}
+function tg(a,v){const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);renderFilter()}
+function openSheet(n){if(n==='filter')renderFilter();$('#sh-'+n).classList.add('on')}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+function toggleWish(id){const i=wishes.indexOf(id);i<0?wishes.push(id):wishes.splice(i,1);save();
+  const a=document.querySelector('.scr.on').id.slice(2);({home:renderHome,wish:renderWish,store:renderStore})[a]?.()}
+
+/* ---------- 찜 / 방문이력 / 마이페이지 ---------- */
+function renderWish(){$('#wcards').innerHTML=STORES.filter(s=>wishes.includes(s.id)).map(s=>cardHtml(s)).join('')||'<div class="bx" style="height:60px">찜한 가게 없음</div>'}
+function renderHist(){$('#hcards').innerHTML=hist.map(h=>cardHtml(STORES.find(s=>s.id===h.store),`${h.time} · ${h.table} · ${h.foods}`)).join('')||'<div class="bx" style="height:60px">방문 이력 없음</div>'}
+function renderMy(){const u=users[me]||{};$('#myInfo').innerHTML=`<b>${esc(u.nick||me||'')}</b><span class="cap">${esc(u.email||'')}</span><span class="cap">${esc(u.phone||'')}</span>`}
+function logout(){me=null;save();go('login')}
+
+/* ---------- 가게 ---------- */
+let cur=null,catI=0;
+const S=()=>STORES.find(s=>s.id===cur);
+const cats=()=>['카테고리',...new Set(S().menu.map(m=>m[0]))];
+function openStore(id){cur=id;catI=0;picked={};go('store');$('#s-store').scrollTop=0}
+function nextCat(r){catI=(catI+1)%cats().length;r?renderR1():renderStore()}
+function foodHtml(m,i,sel){return `<div class="food ${sel?'sel':''}" ${sel!==undefined?`onclick="pick(${i})"`:''}><div class="bx fp">음식<br>사진</div><div class="fr"><div class="t"><span class="bx n mini">이<br>름</span><span class="bx p">${m[2].toLocaleString()}원</span></div><div class="bx d">${esc(m[1])}<br>${esc(m[3])}</div></div></div>`}
+function shown(){const c=cats()[catI];return S().menu.map((m,i)=>[m,i]).filter(([m])=>catI===0||m[0]===c)}
+function renderStore(){const s=S(),w=wishes.includes(s.id);
+  $('#stName').textContent=s.name;$('#stStar').innerHTML=`별<br>${avg(s)}`;$('#stWish').innerHTML=`찜<br>${s.wish+(w?1:0)}`;
+  $('#stHeart').className='heart '+(w?'':'off');$('#stCat').textContent=cats()[catI];
+  $('#stFoods').innerHTML=shown().map(([m,i])=>foodHtml(m,i)).join('')}
+
+/* 테이블 */
+let selTime=null,selTable=null;
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+const booked=(t,id)=>hist.some(h=>h.store===cur&&h.time===t&&h.table===id)||hash(cur+t+id)%10<3;
+function tablesHtml(t,clickable){return TABLES.map(([id,n,c])=>{const x=t&&booked(t,id);
+  return `<div class="t ${c} ${x?'x':''} ${clickable&&selTable===id?'sel':''}" title="${id}" ${clickable&&!x?`onclick="selTable='${id}';renderR2()"`:''}>${n}</div>`}).join('')}
+function renderDetail(){const s=S();selTime=selTime||TIMES[1];
+  $('#dTimes').innerHTML=TIMES.map(t=>`<button class="bx ${t===selTime?'sel':''}" onclick="selTime='${t}';renderDetail()">${t}</button>`).join('');
+  $('#dTables').innerHTML=tablesHtml(selTime,false)}
+
+/* 리뷰 */
+let rvS=0;
+function renderReview(){$('#rTables').innerHTML=tablesHtml(null,false);
+  const r=[...(reviews[cur]||[]),{u:'손님1',s:5,t:'맛있어요'},{u:'손님2',s:4,t:'친절해요'}];
+  $('#rList').innerHTML='리뷰 들'+r.map(x=>`<div class="rv">${'★'.repeat(x.s)}${'☆'.repeat(5-x.s)} ${esc(x.u)}<br>${esc(x.t)}</div>`).join('')}
+function openReview(){rvS=0;$('#rvText').value='';drawStars();openSheet('review')}
+function drawStars(){$('#stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="${i<=rvS?'on':''}" onclick="rvS=${i};drawStars()">★</button>`).join('')}
+function saveReview(){const t=$('#rvText').value.trim();if(!rvS||!t)return toast('별점과 내용을 입력해주세요');
+  (reviews[cur]=reviews[cur]||[]).unshift({u:(users[me]&&users[me].nick)||me||'나',s:rvS,t});save();closeSheet();renderReview();toast('리뷰 등록')}
+
+/* ---------- 예약: 음식선택1 → 자리 선택2 → 시간 선택3 ---------- */
+let picked={};
+function startReserve(){picked={};selTable=null;selTime=null;catI=0;go('r1')}
+function pick(i){picked[i]?delete picked[i]:picked[i]=1;renderR1()}
+function renderR1(){$('#rCat').textContent=cats()[catI];$('#rFoods').innerHTML=shown().map(([m,i])=>foodHtml(m,i,!!picked[i])).join('')}
+function renderR2(){
+  $('#r2Tables').innerHTML=tablesHtml(null,true);
+  $('#r2Times').innerHTML=TIMES.map(t=>{const x=selTable&&booked(t,selTable);
+    return `<button class="bx ${t===selTime?'sel':''}" style="flex-shrink:0;width:58px;height:36px;font-size:13px;${x?'background:#bdbdbd;color:#777':''}" ${x?'disabled':''} onclick="selTime='${t}';renderR2()">${t}</button>`}).join('')}
+function confirmRes(){if(!selTable)return toast('자리를 선택해주세요');if(!selTime)return toast('시간을 선택해주세요');
+  if(booked(selTime,selTable))return toast('이미 예약된 시간입니다');
+  const s=S();const foods=Object.keys(picked).map(i=>s.menu[i][1]).join(', ')||'음식 미선택';
+  hist.unshift({store:cur,time:selTime,table:selTable,foods});save();toast('예약 완료');go('hist')}
+</script>
+</body>
+</html>

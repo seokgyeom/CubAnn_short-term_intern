@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b35">
+<title>테이블잇 · 맛집 예약</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --pri:#ff6b35; --pri-d:#e8551f; --pri-l:#fff1eb;
+  --ink:#1d1d1f; --sub:#6b6b73; --mute:#a3a3ab; --line:#ececf0;
+  --bg:#f6f6f8; --card:#fff; --star:#ffb400; --heart:#ff3b5c;
+  --r:16px; --nav:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#e9e9ee;color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+#app{position:relative;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.08)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.active{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pad{padding:20px}
+
+/* Logo */
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.5px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:18px}
+.logo.big{flex-direction:column;gap:14px;font-size:30px}
+.logo.big .mark{width:84px;height:84px;border-radius:26px;font-size:44px;box-shadow:0 12px 30px rgba(255,107,53,.35)}
+.logo small{display:block;font-size:13px;font-weight:500;color:var(--sub);letter-spacing:0;text-align:center}
+
+/* Splash */
+#splash{background:linear-gradient(160deg,#fff 0%,var(--pri-l) 100%);align-items:center;justify-content:center;gap:48px}
+.spinner{width:34px;height:34px;border:3px solid #ffd9c9;border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-bottom:6px}
+.field label em{font-style:normal;color:var(--mute);font-weight:400}
+.input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;outline:none;transition:border .15s}
+.input:focus{border-color:var(--pri)}
+.input.err{border-color:#ef4444}
+.row{display:flex;gap:8px;align-items:center}
+.hint{font-size:12px;margin-top:5px;min-height:16px}
+.hint.ok{color:#16a34a}.hint.bad{color:#ef4444}
+.btn{height:52px;border-radius:12px;font-weight:700;font-size:16px;width:100%;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:disabled{background:#ffc3ab;cursor:not-allowed}
+.btn.ghost{background:#fff;border:1.5px solid var(--line)}
+.btn.sm{height:50px;width:auto;padding:0 14px;font-size:14px;white-space:nowrap;background:var(--ink);color:#fff}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);cursor:pointer;user-select:none}
+.check input{width:18px;height:18px;accent-color:var(--pri)}
+.links{display:flex;justify-content:center;gap:14px;font-size:14px;color:var(--sub);margin-top:18px}
+.links span{color:var(--line)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:28px 0 16px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:flex;justify-content:center;gap:14px}
+.social button{width:52px;height:52px;border-radius:50%;font-weight:800;font-size:18px;display:grid;place-items:center}
+.s-k{background:#fee500;color:#3c1e1e}.s-n{background:#03c75a;color:#fff}.s-g{background:#fff;border:1.5px solid var(--line)}.s-a{background:#000;color:#fff}
+
+/* Top bar */
+.topbar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0}
+.topbar h1{font-size:17px;font-weight:700;flex:1;text-align:center;margin-right:40px}
+.iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.iconbtn:active{background:var(--bg)}
+
+/* Home */
+.home-head{background:#fff;padding:12px 16px 14px;flex-shrink:0;position:relative;z-index:5}
+.home-head .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.home-head .loc{font-size:13px;color:var(--sub)}
+.search{display:flex;gap:8px}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;height:46px;background:var(--bg);border-radius:12px;padding:0 12px}
+.search-box input{flex:1;border:0;background:none;outline:none;min-width:0}
+.filter-btn{height:46px;padding:0 14px;border-radius:12px;background:var(--bg);font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;position:relative}
+.filter-btn .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--pri);display:none}
+.filter-btn.on .dot{display:block}
+.recent{position:absolute;left:16px;right:16px;top:100%;margin-top:-6px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:12px 0;display:none}
+.recent.show{display:block}
+.recent .rh{display:flex;justify-content:space-between;padding:0 16px 8px;font-size:13px;color:var(--sub)}
+.recent .rh button{font-size:12px;color:var(--mute)}
+.recent .ri{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;font-size:14px;cursor:pointer}
+.recent .ri:active{background:var(--bg)}
+.recent .ri .x{color:var(--mute);font-size:13px;padding:2px 6px}
+.recent .empty{padding:8px 16px;color:var(--mute);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none;flex-shrink:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;height:34px;padding:0 14px;border-radius:17px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--sub)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.list-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 8px}
+.list-head .cnt{font-size:14px;color:var(--sub)}
+.list-head .cnt b{color:var(--ink)}
+.sort{border:0;background:transparent;font-weight:600;font-size:14px;outline:none;padding:4px}
+.cards{padding:0 16px 20px;display:flex;flex-direction:column;gap:12px}
+.card{display:flex;gap:12px;background:var(--card);border-radius:var(--r);padding:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .1s}
+.card:active{transform:scale(.985)}
+.thumb{width:96px;height:96px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;font-size:42px;position:relative;overflow:hidden}
+.thumb .open{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.card .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.card .meta{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin-bottom:3px}
+.tag{font-size:11px;font-weight:700;color:var(--pri);background:var(--pri-l);padding:2px 7px;border-radius:6px}
+.card .name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .addr{font-size:13px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.stat{display:flex;gap:10px;font-size:13px;font-weight:600}
+.stat .s{color:var(--ink)}.stat .s i{color:var(--star);font-style:normal}
+.stat .w{color:var(--sub)}
+.heart{width:36px;height:36px;display:grid;place-items:center;font-size:22px;color:#c9c9d0;transition:transform .15s}
+.heart.on{color:var(--heart)}
+.heart.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.empty-state{text-align:center;padding:60px 20px;color:var(--mute)}
+.empty-state .e{font-size:48px;margin-bottom:12px}
+
+/* Bottom nav */
+.bnav{height:var(--nav);background:#fff;border-top:1px solid var(--line);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute)}
+.bnav button .ic{font-size:21px;filter:grayscale(1);opacity:.55}
+.bnav button.on{color:var(--ink)}
+.bnav button.on .ic{filter:none;opacity:1}
+
+/* Sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:50;display:none;align-items:flex-end}
+.dim.show{display:flex;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.sheet h3{font-size:18px;margin-bottom:16px}
+.sheet h4{font-size:14px;color:var(--sub);margin:18px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:38px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);font-size:14px;font-weight:600;background:#fff}
+.opt.on{border-color:var(--pri);color:var(--pri);background:var(--pri-l)}
+.sheet .acts{display:flex;gap:8px;margin-top:24px}
+.sheet .acts .ghost{flex:0 0 100px}
+
+/* Store */
+.hero{height:230px;display:grid;place-items:center;font-size:96px;position:relative;flex-shrink:0}
+.hero .back{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.store-info{background:#fff;margin-top:-20px;border-radius:22px 22px 0 0;position:relative;padding:20px 20px 16px}
+.store-info .t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.store-info h2{font-size:22px;letter-spacing:-.4px}
+.store-info .addr{font-size:14px;color:var(--sub);margin-top:4px}
+.badges{display:flex;gap:8px;margin-top:12px}
+.badge{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;background:var(--bg);padding:6px 10px;border-radius:8px}
+.badge i{font-style:normal}
+.store-info .heart{width:44px;height:44px;border-radius:50%;background:var(--bg);font-size:24px;flex-shrink:0}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.tabs button{flex:1;height:48px;font-weight:700;color:var(--mute);border-bottom:2.5px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.section{background:#fff;padding:16px 20px 24px;min-height:300px}
+.menu-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.menu-item:last-child{border-bottom:0}
+.menu-item .ph{width:76px;height:76px;border-radius:12px;display:grid;place-items:center;font-size:34px;flex-shrink:0;background:var(--bg)}
+.menu-item .mi{flex:1;min-width:0}
+.menu-item .mn{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.menu-item .mp{font-weight:700;white-space:nowrap}
+.menu-item .md{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.4}
+.qty{display:flex;align-items:center;gap:0;margin-top:8px;border:1.5px solid var(--line);border-radius:10px;width:max-content;overflow:hidden}
+.qty button{width:32px;height:30px;font-size:17px;font-weight:700}
+.qty span{min-width:26px;text-align:center;font-weight:700;font-size:14px}
+.menu-item.sel{background:linear-gradient(90deg,var(--pri-l),transparent);margin:0 -20px;padding:14px 20px}
+.cta{padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);flex-shrink:0;display:flex;gap:8px}
+.cta .ghost{flex:0 0 52px;font-size:22px;padding:0}
+
+/* Tables */
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-bottom:12px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg-a::before{background:#fff;border:1.5px solid #cfcfd6}
+.lg-s::before{background:var(--pri)}
+.lg-x::before{background:#e4e4ea}
+.floor{background:var(--bg);border-radius:16px;padding:14px;position:relative}
+.floor .entr{text-align:center;font-size:11px;color:var(--mute);letter-spacing:2px;margin-top:10px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr .8fr;grid-auto-rows:64px;gap:10px}
+.tb{border-radius:12px;background:#fff;border:1.5px solid #cfcfd6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px;transition:all .15s;position:relative}
+.tb small{font-size:10px;font-weight:600;color:var(--mute)}
+.tb.big{grid-column:span 2;grid-row:span 2;font-size:26px}
+.tb.x{background:#e4e4ea;border-color:#e4e4ea;color:#b4b4bc;cursor:not-allowed}
+.tb.x small{color:#b4b4bc}
+.tb.s{background:var(--pri);border-color:var(--pri);color:#fff}
+.tb.s small{color:#ffe1d4}
+.tb.small-cap{opacity:.4;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.time{height:46px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;background:#fff}
+.time.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.time:disabled{background:#f0f0f3;color:#c4c4cc;text-decoration:line-through;cursor:not-allowed}
+.datebar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px}
+.datebar::-webkit-scrollbar{display:none}
+.date{flex-shrink:0;width:54px;height:64px;border-radius:12px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff}
+.date small{font-size:11px;color:var(--sub)}
+.date b{font-size:18px}
+.date.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.date.on small{color:#bbb}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.stepper .qty{margin:0;background:#fff}
+
+/* Reviews */
+.rv-sum{display:flex;align-items:center;gap:16px;padding:4px 0 16px;border-bottom:1px solid var(--line)}
+.rv-sum .big{font-size:40px;font-weight:800}
+.stars{color:var(--star);letter-spacing:1px}
+.stars .off{color:#e0e0e6}
+.review{padding:16px 0;border-bottom:1px solid var(--line)}
+.review .rh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--pri-l);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:14px}
+.review .who{font-weight:700;font-size:14px}
+.review .when{font-size:12px;color:var(--mute)}
+.review p{font-size:14px;color:#3a3a40}
+.star-input{display:flex;gap:6px;justify-content:center;font-size:38px;margin:6px 0 16px}
+.star-input button{color:#e0e0e6;transition:transform .1s}
+.star-input button.on{color:var(--star)}
+.star-input button:active{transform:scale(1.2)}
+textarea.input{height:120px;padding:12px 14px;resize:none}
+
+/* Steps */
+.steps{display:flex;gap:6px;padding:14px 20px;background:#fff;flex-shrink:0}
+.steps div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.steps div::before{content:"";display:block;height:4px;border-radius:2px;background:var(--line);margin-bottom:8px}
+.steps div.on{color:var(--ink)}
+.steps div.on::before{background:var(--pri)}
+.steps div.done::before{background:var(--pri)}
+.cat-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.cat-tabs::-webkit-scrollbar{display:none}
+.sum-row{display:flex;justify-content:space-between;padding:10px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.sum-row:last-child{border:0}
+.sum-row span{color:var(--sub)}
+
+/* Done */
+.done-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.done-ic{width:88px;height:88px;border-radius:50%;background:var(--pri);color:#fff;font-size:44px;display:grid;place-items:center;margin-bottom:20px;animation:pop .5s}
+.receipt{width:100%;background:#fff;border-radius:16px;padding:8px 18px;margin:24px 0;text-align:left}
+
+/* History / My */
+.hist{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px}
+.hist .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.status{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.st-up{background:var(--pri-l);color:var(--pri)}
+.st-done{background:var(--bg);color:var(--sub)}
+.hist .hb{display:flex;gap:12px;align-items:center;cursor:pointer}
+.hist .hb .thumb{width:60px;height:60px;font-size:28px;border-radius:10px}
+.hist .hn{font-weight:700}
+.hist .hd{font-size:13px;color:var(--sub);margin-top:2px}
+.hist .ha{display:flex;gap:8px;margin-top:12px}
+.hist .ha button{flex:1;height:38px;border-radius:10px;border:1.5px solid var(--line);font-size:13px;font-weight:700}
+.profile{background:#fff;border-radius:var(--r);padding:22px 18px;display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.profile .av{width:58px;height:58px;font-size:24px}
+.profile .pn{font-size:19px;font-weight:800}
+.profile .pi{font-size:13px;color:var(--sub)}
+.mystats{display:flex;background:#fff;border-radius:var(--r);margin-bottom:12px}
+.mystats div{flex:1;text-align:center;padding:16px 0;cursor:pointer}
+.mystats div+div{border-left:1px solid var(--line)}
+.mystats b{display:block;font-size:20px}
+.mystats span{font-size:12px;color:var(--sub)}
+.menu-list{background:#fff;border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.menu-list button{display:flex;justify-content:space-between;width:100%;padding:16px 18px;text-align:left;font-weight:600;border-bottom:1px solid var(--line)}
+.menu-list button:last-child{border:0}
+.menu-list button span{color:var(--mute)}
+.menu-list .red{color:#ef4444}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:rgba(29,29,31,.92);color:#fff;font-size:14px;padding:11px 18px;border-radius:24px;opacity:0;pointer-events:none;transition:all .25s;z-index:100;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* bg palettes */
+.g1{background:linear-gradient(135deg,#ffe2cf,#ffb88c)}
+.g2{background:linear-gradient(135deg,#dff3e4,#9ad4ad)}
+.g3{background:linear-gradient(135deg,#e3ecff,#a9c1ff)}
+.g4{background:linear-gradient(135deg,#ffe0e6,#ff9fb2)}
+.g5{background:linear-gradient(135deg,#fff3c4,#ffd66b)}
+.g6{background:linear-gradient(135deg,#ece2ff,#bfa3ff)}
+.g7{background:linear-gradient(135deg,#d9f4f7,#86d3dd)}
+.g8{background:linear-gradient(135deg,#f2e6da,#d2b08c)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. 입장 화면 -->
+  <section class="screen active" id="splash">
+    <div class="logo big"><div class="mark">🍽</div><div>테이블잇<small>맛집 예약을 한 번에</small></div></div>
+    <div class="spinner" aria-label="로딩 중"></div>
+  </section>
+
+  <!-- 2. 로그인 -->
+  <section class="screen" id="login">
+    <div class="scroll pad" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="logo big" style="margin:10px 0 40px"><div class="mark">🍽</div><div>테이블잇</div></div>
+      <form id="loginForm" autocomplete="on">
+        <div class="field"><input class="input" id="lgId" placeholder="아이디" autocomplete="username" required></div>
+        <div class="field"><input class="input" id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password" required></div>
+        <div class="hint bad" id="lgErr"></div>
+        <label class="check" style="margin:4px 0 18px"><input type="checkbox" id="lgSave"> 아이디 자동입력</label>
+        <button class="btn pri" type="submit">로그인</button>
+      </form>
+      <div class="links">
+        <button onclick="go('signup')">회원가입</button><span>|</span>
+        <button onclick="openSheet('findSheet')">아이디 · 비밀번호 찾기</button>
+      </div>
+      <div class="divider">간편 로그인</div>
+      <div class="social">
+        <button class="s-k" onclick="socialLogin('카카오')" aria-label="카카오 로그인">K</button>
+        <button class="s-n" onclick="socialLogin('네이버')" aria-label="네이버 로그인">N</button>
+        <button class="s-g" onclick="socialLogin('구글')" aria-label="구글 로그인">G</button>
+        <button class="s-a" onclick="socialLogin('애플')" aria-label="애플 로그인">A</button>
+      </div>
+      <button style="margin:26px auto 0;font-size:13px;color:var(--mute);text-decoration:underline" onclick="demoLogin()">둘러보기 (데모 계정)</button>
+    </div>
+  </section>
+
+  <!-- 3. 회원가입 -->
+  <section class="screen" id="signup">
+    <div class="topbar"><button class="iconbtn" onclick="go('login')">←</button><h1>회원가입</h1></div>
+    <form class="scroll pad" id="signupForm" novalidate>
+      <div class="field">
+        <label>아이디</label>
+        <div class="row"><input class="input" id="suId" placeholder="영문, 숫자 4~16자"><button type="button" class="btn sm" onclick="checkId()">중복확인</button></div>
+        <div class="hint" id="suIdHint"></div>
+      </div>
+      <div class="field"><label>닉네임 <em>(선택)</em></label><input class="input" id="suNick" placeholder="미입력 시 아이디로 표시"></div>
+      <div class="field"><label>비밀번호</label><input class="input" id="suPw" type="password" placeholder="8자 이상, 영문+숫자" autocomplete="new-password"><div class="hint" id="suPwHint"></div></div>
+      <div class="field"><label>비밀번호 확인</label><input class="input" id="suPw2" type="password" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password"><div class="hint" id="suPw2Hint"></div></div>
+      <div class="field"><label>이메일</label><input class="input" id="suEmail" type="email" placeholder="example@email.com"><div class="hint" id="suEmailHint"></div></div>
+      <div class="field"><label>전화번호</label><input class="input" id="suPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000"><div class="hint" id="suPhoneHint"></div></div>
+      <button class="btn pri" type="submit" style="margin-top:10px">가입하기</button>
+    </form>
+  </section>
+
+  <!-- 4. 홈 -->
+  <section class="screen" id="home">
+    <div class="home-head">
+      <div class="top"><div class="logo"><div class="mark">🍽</div>테이블잇</div><div class="loc">📍 서울 강남구</div></div>
+      <div class="search">
+        <div class="search-box"><span>🔍</span><input id="q" placeholder="가게 이름, 메뉴 검색" autocomplete="off" enterkeyhint="search"></div>
+        <button class="filter-btn" id="filterBtn" onclick="openFilter()">⚙ 필터<span class="dot"></span></button>
+      </div>
+      <div class="recent" id="recent"></div>
+    </div>
+    <div class="scroll" id="homeScroll">
+      <div class="chips" id="catChips"></div>
+      <div class="list-head">
+        <div class="cnt">가게 <b id="cnt">0</b>곳</div>
+        <select class="sort" id="sort">
+          <option value="rec">추천순 ▾</option>
+          <option value="star">별점순 ▾</option>
+          <option value="wish">찜순 ▾</option>
+        </select>
+      </div>
+      <div class="cards" id="storeList"></div>
+    </div>
+    <nav class="bnav" data-nav></nav>
+  </section>
+
+  <!-- 5. 찜 -->
+  <section class="screen" id="wish">
+    <div class="topbar"><h1 style="margin:0">찜한 가게</h1></div>
+    <div class="scroll" style="padding-top:12px"><div class="cards" id="wishList"></div></div>
+    <nav class="bnav" data-nav></nav>
+  </section>
+
+  <!-- 6. 방문 이력 -->
+  <section class="screen" id="history">
+    <div class="topbar"><h1 style="margin:0">방문 이력</h1></div>
+    <div class="scroll pad" id="histList" style="padding:12px 16px"></div>
+    <nav class="bnav" data-nav></nav>
+  </section>
+
+  <!-- 7. 마이페이지 -->
+  <section class="screen" id="my">
+    <div class="topbar"><h1 style="margin:0">마이페이지</h1></div>
+    <div class="scroll" style="padding:12px 16px" id="myBody"></div>
+    <nav class="bnav" data-nav></nav>
+  </section>
+
+  <!-- 8. 가게 화면 -->
+  <section class="screen" id="store">
+    <div class="scroll" id="storeScroll"></div>
+    <div class="cta">
+      <button class="btn ghost" id="storeHeart" aria-label="찜">♡</button>
+      <button class="btn pri" onclick="startReserve()">예약하기</button>
+    </div>
+  </section>
+
+  <!-- 9. 예약 -->
+  <section class="screen" id="reserve">
+    <div class="topbar"><button class="iconbtn" onclick="reserveBack()">←</button><h1 id="rsTitle">예약</h1></div>
+    <div class="steps" id="rsSteps"><div>① 음식 선택</div><div>② 자리 선택</div><div>③ 시간 선택</div></div>
+    <div class="scroll" id="rsBody"></div>
+    <div class="cta"><button class="btn pri" id="rsNext">다음</button></div>
+  </section>
+
+  <!-- 10. 예약 완료 -->
+  <section class="screen" id="done">
+    <div class="done-wrap" id="doneBody"></div>
+  </section>
+
+  <!-- Sheets -->
+  <div class="dim" id="filterSheet" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3>필터</h3>
+      <h4>이용 가능 시간</h4>
+      <div class="opts" id="fTime"></div>
+      <h4>음식 종류</h4>
+      <div class="opts" id="fCat"></div>
+      <div class="acts"><button class="btn ghost" onclick="resetFilter()">초기화</button><button class="btn pri" onclick="applyFilter()">적용하기</button></div>
+    </div>
+  </div>
+
+  <div class="dim" id="findSheet" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3>아이디 · 비밀번호 찾기</h3>
+      <div class="field"><label>가입한 이메일</label><input class="input" id="findEmail" type="email" placeholder="example@email.com"></div>
+      <div class="hint" id="findHint"></div>
+      <div class="acts"><button class="btn ghost" onclick="closeSheet()">닫기</button><button class="btn pri" onclick="findAccount()">찾기</button></div>
+    </div>
+  </div>
+
+  <div class="dim" id="reviewSheet" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3 style="text-align:center">리뷰 쓰기</h3>
+      <p style="text-align:center;color:var(--sub);font-size:14px">방문은 어떠셨나요?</p>
+      <div class="star-input" id="starInput"></div>
+      <textarea class="input" id="rvText" placeholder="음식, 서비스, 분위기 등 솔직한 후기를 남겨주세요 (10자 이상)"></textarea>
+      <div class="acts"><button class="btn ghost" onclick="closeSheet()">취소</button><button class="btn pri" onclick="submitReview()">등록</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const CATS = ['한식','양식','일식','중식'];
+const TIMES = ['11:00','12:00','13:00','14:00','17:00','18:00','19:00','20:00','21:00'];
+const TIME_FILTERS = [{k:'lunch',l:'점심 (11~14시)',from:11,to:14},{k:'dinner',l:'저녁 (17~21시)',from:17,to:21},{k:'late',l:'심야 (22시 이후)',from:22,to:26},{k:'now',l:'지금 이용 가능'}];
+const STORES = [
+  {id:1,name:'정담 한상',cat:'한식',emoji:'🍲',g:'g1',addr:'강남구 테헤란로 152',open:11,close:22,star:4.8,wish:1284,rec:98,
+   menu:[{c:'메인',n:'한우 불고기 정식',p:18000,d:'달큰한 양념 한우 불고기와 제철 반찬 7종',e:'🥩'},{c:'메인',n:'된장찌개 정식',p:11000,d:'집된장으로 끓인 차돌 된장찌개',e:'🍲'},{c:'메인',n:'보쌈 한상',p:32000,d:'수육과 직접 담근 김치, 2인 기준',e:'🥬'},{c:'사이드',n:'해물파전',p:16000,d:'오징어, 새우를 듬뿍 넣은 바삭한 파전',e:'🥞'},{c:'음료',n:'식혜',p:4000,d:'직접 담근 전통 식혜',e:'🥤'}]},
+  {id:2,name:'트라토리아 루체',cat:'양식',emoji:'🍝',g:'g4',addr:'강남구 압구정로 340',open:11,close:23,star:4.6,wish:2310,rec:95,
+   menu:[{c:'파스타',n:'트러플 크림 파스타',p:24000,d:'블랙 트러플 오일과 생크림, 파르미자노',e:'🍝'},{c:'파스타',n:'봉골레',p:21000,d:'바지락, 마늘, 화이트와인',e:'🦪'},{c:'피자',n:'마르게리타',p:22000,d:'화덕에서 구운 나폴리 피자',e:'🍕'},{c:'메인',n:'채끝 스테이크',p:46000,d:'200g 채끝, 구운 채소',e:'🥩'},{c:'음료',n:'하우스 와인',p:9000,d:'레드 / 화이트 글라스',e:'🍷'}]},
+  {id:3,name:'스시 하루',cat:'일식',emoji:'🍣',g:'g3',addr:'강남구 도산대로 205',open:12,close:22,star:4.9,wish:3021,rec:99,
+   menu:[{c:'오마카세',n:'런치 오마카세',p:55000,d:'스시 10피스와 계절 요리',e:'🍣'},{c:'오마카세',n:'디너 오마카세',p:110000,d:'스시 14피스, 사시미, 디저트',e:'🍱'},{c:'단품',n:'연어 덮밥',p:17000,d:'숙성 연어와 이쿠라',e:'🍚'},{c:'단품',n:'우동',p:9000,d:'가쓰오 육수 붓카케 우동',e:'🍜'}]},
+  {id:4,name:'홍운 반점',cat:'중식',emoji:'🥟',g:'g5',addr:'강남구 논현로 88',open:11,close:21,star:4.4,wish:874,rec:88,
+   menu:[{c:'면',n:'짜장면',p:8000,d:'춘장을 직접 볶은 옛날 짜장',e:'🍜'},{c:'면',n:'짬뽕',p:10000,d:'불맛 가득 해물 짬뽕',e:'🌶'},{c:'요리',n:'찹쌀 탕수육',p:24000,d:'겉바속촉 꿔바로우 스타일',e:'🍖'},{c:'요리',n:'군만두',p:7000,d:'수제 고기 군만두 8개',e:'🥟'}]},
+  {id:5,name:'라멘 키타',cat:'일식',emoji:'🍜',g:'g7',addr:'강남구 강남대로 396',open:11,close:26,star:4.5,wish:1530,rec:90,
+   menu:[{c:'라멘',n:'돈코츠 라멘',p:12000,d:'18시간 우린 진한 돼지뼈 육수',e:'🍜'},{c:'라멘',n:'츠케멘',p:13000,d:'찍어 먹는 두꺼운 면',e:'🥢'},{c:'사이드',n:'교자',p:6000,d:'바삭한 일본식 군만두 6개',e:'🥟'},{c:'음료',n:'하이볼',p:8000,d:'산토리 하이볼',e:'🥃'}]},
+  {id:6,name:'브런치 앤 코',cat:'양식',emoji:'🥞',g:'g2',addr:'강남구 신사동 542',open:9,close:17,star:4.3,wish:960,rec:85,
+   menu:[{c:'브런치',n:'에그 베네딕트',p:16000,d:'수란, 홀랜다이즈, 베이컨',e:'🍳'},{c:'브런치',n:'리코타 팬케이크',p:15000,d:'리코타 치즈와 베리 콩포트',e:'🥞'},{c:'샐러드',n:'콥 샐러드',p:14000,d:'닭가슴살, 아보카도, 블루치즈',e:'🥗'},{c:'음료',n:'플랫 화이트',p:5500,d:'더블샷 플랫 화이트',e:'☕'}]},
+  {id:7,name:'숯불집 화로',cat:'한식',emoji:'🔥',g:'g8',addr:'강남구 역삼로 117',open:16,close:24,star:4.7,wish:1877,rec:93,
+   menu:[{c:'고기',n:'숙성 삼겹살 (200g)',p:17000,d:'21일 숙성 국내산 삼겹살',e:'🥓'},{c:'고기',n:'양념 갈비 (300g)',p:28000,d:'과일로 숙성한 수제 양념',e:'🍖'},{c:'식사',n:'냉면',p:9000,d:'물/비빔 선택',e:'🍜'},{c:'식사',n:'된장 술밥',p:6000,d:'고기 먹은 뒤엔 필수',e:'🍚'}]},
+  {id:8,name:'딤섬 하우스',cat:'중식',emoji:'🥠',g:'g6',addr:'강남구 봉은사로 524',open:11,close:22,star:4.6,wish:1102,rec:91,
+   menu:[{c:'딤섬',n:'하가우',p:9000,d:'탱글한 새우 딤섬 4개',e:'🦐'},{c:'딤섬',n:'샤오롱바오',p:9500,d:'육즙 가득 소룡포 5개',e:'🥟'},{c:'요리',n:'XO 볶음밥',p:15000,d:'XO 소스로 볶은 고슬고슬 볶음밥',e:'🍚'},{c:'음료',n:'보이차',p:6000,d:'포트 제공',e:'🍵'}]},
+];
+const TABLES = [
+  {id:'A1',cap:2},{id:'A2',cap:2},{id:'B1',cap:1},
+  {id:'A3',cap:2},{id:'A4',cap:2},{id:'B2',cap:1},
+  {id:'C1',cap:6,big:1},{id:'B3',cap:1},{id:'B4',cap:1},
+  {id:'C2',cap:6,big:1},{id:'B5',cap:1},{id:'B6',cap:1},
+];
+const SEED_REVIEWS = [
+  {u:'맛잘알',s:5,t:'재료가 정말 신선하고 직원분들이 친절해요. 재방문 의사 100%!',d:'2026-12-14'},
+  {u:'먹방러',s:4,t:'양이 넉넉하고 맛있어요. 주말엔 웨이팅이 있어서 예약 추천합니다.',d:'2026-12-08'},
+  {u:'jiwoo',s:5,t:'분위기가 좋아서 데이트 코스로 딱이에요.',d:'2026-11-29'},
+];
+
+/* ---------- 저장소 ---------- */
+const MEM = {};
+const LS = {
+  get(k,d){try{const v=localStorage.getItem('ti_'+k);return v?JSON.parse(v):d}catch{return k in MEM?MEM[k]:d}},
+  set(k,v){MEM[k]=v;try{localStorage.setItem('ti_'+k,JSON.stringify(v))}catch{}}
+};
+let users = LS.get('users',{demo:{id:'demo',nick:'데모유저',pw:'demo1234',email:'demo@tableit.app',phone:'010-1234-5678'}});
+let me = LS.get('me',null);
+let wishes = LS.get('wishes',[3,1]);
+let reviews = LS.get('reviews',{});
+let reservations = LS.get('reservations',null);
+let recent = LS.get('recent',['오마카세','파스타','삼겹살']);
+if(!reservations){
+  reservations=[
+    {id:'r0',store:3,date:'2026-12-12',time:'12:00',table:'A1',people:2,items:[{n:'런치 오마카세',q:2,p:55000}],status:'done'},
+    {id:'r1',store:4,date:'2026-12-03',time:'19:00',table:'C1',people:5,items:[{n:'짜장면',q:3,p:8000},{n:'찹쌀 탕수육',q:1,p:24000}],status:'done'},
+  ];
+}
+const saveAll=()=>{LS.set('users',users);LS.set('me',me);LS.set('wishes',wishes);LS.set('reviews',reviews);LS.set('reservations',reservations);LS.set('recent',recent)};
+
+/* ---------- 유틸 ---------- */
+const $=s=>document.querySelector(s);
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const starsHtml=n=>{let h='';for(let i=1;i<=5;i++)h+=i<=Math.round(n)?'★':'<span class="off">★</span>';return `<span class="stars">${h}</span>`};
+const storeById=id=>STORES.find(s=>s.id===id);
+const wishCount=s=>s.wish+(wishes.includes(s.id)?1:0);
+const storeReviews=s=>[...(reviews[s.id]||[]),...SEED_REVIEWS];
+const avgStar=s=>{const mine=reviews[s.id]||[];if(!mine.length)return s.star;const tot=s.star*60+mine.reduce((a,r)=>a+r.s,0);return Math.round(tot/(60+mine.length)*10)/10};
+const isOpenNow=s=>{const h=new Date().getHours();const hh=h<s.open?h+24:h;return hh>=s.open&&hh<s.close};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900)}
+
+/* ---------- 라우팅 ---------- */
+let history_=[];
+function go(id,push=true){
+  const cur=document.querySelector('.screen.active');
+  if(push&&cur&&cur.id!==id)history_.push(cur.id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(['home','wish','history','my'].includes(id))renderNav(id);
+  if(id==='home')renderHome();
+  if(id==='wish')renderWish();
+  if(id==='history')renderHistory();
+  if(id==='my')renderMy();
+  if(id==='login')initLogin();
+}
+function back(){go(history_.pop()||'home',false)}
+function renderNav(active){
+  const items=[['home','🏠','홈'],['wish','❤️','찜'],['history','🧾','방문이력'],['my','👤','마이페이지']];
+  document.querySelectorAll('[data-nav]').forEach(n=>{
+    n.innerHTML=items.map(([k,i,l])=>`<button class="${k===active?'on':''}" onclick="go('${k}')"><span class="ic">${i}</span>${l}</button>`).join('');
+  });
+}
+
+/* ---------- 입장 ---------- */
+setTimeout(()=>{go(me?'home':'login',false)},1600);
+
+/* ---------- 로그인 ---------- */
+function initLogin(){
+  const saved=LS.get('savedId','');
+  $('#lgSave').checked=!!saved;
+  $('#lgId').value=saved;$('#lgPw').value='';$('#lgErr').textContent='';
+}
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('#lgId').value.trim(),pw=$('#lgPw').value;
+  const u=users[id];
+  if(!u||u.pw!==pw){$('#lgErr').textContent='아이디 또는 비밀번호가 올바르지 않습니다.';return}
+  LS.set('savedId',$('#lgSave').checked?id:'');
+  me=id;saveAll();history_=[];
+  toast(`${u.nick||u.id}님, 환영합니다!`);go('home',false);
+});
+function demoLogin(){me='demo';saveAll();history_=[];toast('데모 계정으로 둘러봅니다');go('home',false)}
+function socialLogin(p){
+  const id=p+'_user';
+  if(!users[id])users[id]={id,nick:p+' 사용자',pw:Math.random().toString(36),email:'',phone:''};
+  me=id;saveAll();history_=[];toast(`${p} 계정으로 로그인했어요`);go('home',false);
+}
+function findAccount(){
+  const em=$('#findEmail').value.trim();const h=$('#findHint');
+  const u=Object.values(users).find(x=>x.email&&x.email===em);
+  if(!/^\S+@\S+\.\S+$/.test(em)){h.className='hint bad';h.textContent='이메일 형식을 확인해주세요.';return}
+  if(!u){h.className='hint bad';h.textContent='가입된 이메일이 없습니다.';return}
+  h.className='hint ok';h.textContent=`아이디: ${u.id.slice(0,2)}${'*'.repeat(Math.max(1,u.id.length-2))} · 비밀번호 재설정 링크를 메일로 보냈어요.`;
+}
+
+/* ---------- 회원가입 ---------- */
+let idChecked='';
+function setHint(id,msg,ok){const h=$(id);h.textContent=msg;h.className='hint '+(msg?(ok?'ok':'bad'):'')}
+function checkId(){
+  const v=$('#suId').value.trim();
+  if(!/^[a-zA-Z0-9]{4,16}$/.test(v)){setHint('#suIdHint','영문, 숫자 4~16자로 입력해주세요.');idChecked='';return}
+  if(users[v]){setHint('#suIdHint','이미 사용 중인 아이디입니다.');idChecked='';return}
+  setHint('#suIdHint','사용 가능한 아이디입니다.',true);idChecked=v;
+}
+$('#suId').addEventListener('input',()=>{idChecked='';setHint('#suIdHint','')});
+$('#suPhone').addEventListener('input',e=>{
+  let d=e.target.value.replace(/\D/g,'').slice(0,11);
+  e.target.value=d.length>7?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d;
+});
+$('#suPw').addEventListener('input',e=>{const v=e.target.value;setHint('#suPwHint',v&&!(v.length>=8&&/[a-zA-Z]/.test(v)&&/\d/.test(v))?'8자 이상, 영문과 숫자를 함께 사용해주세요.':v?'안전한 비밀번호예요.':'',true&&v.length>=8&&/[a-zA-Z]/.test(v)&&/\d/.test(v))});
+$('#suPw2').addEventListener('input',e=>{const v=e.target.value;setHint('#suPw2Hint',v?(v===$('#suPw').value?'비밀번호가 일치합니다.':'비밀번호가 일치하지 않습니다.'):'',v===$('#suPw').value)});
+$('#signupForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=$('#suId').value.trim(),pw=$('#suPw').value,pw2=$('#suPw2').value,em=$('#suEmail').value.trim(),ph=$('#suPhone').value;
+  let ok=true;
+  if(idChecked!==id){setHint('#suIdHint','아이디 중복확인을 해주세요.');ok=false}
+  if(!(pw.length>=8&&/[a-zA-Z]/.test(pw)&&/\d/.test(pw))){setHint('#suPwHint','8자 이상, 영문과 숫자를 함께 사용해주세요.');ok=false}
+  if(pw!==pw2||!pw2){setHint('#suPw2Hint','비밀번호가 일치하지 않습니다.');ok=false}
+  if(!/^\S+@\S+\.\S+$/.test(em)){setHint('#suEmailHint','올바른 이메일을 입력해주세요.');ok=false}else setHint('#suEmailHint','')
+  if(!/^01\d-\d{3,4}-\d{4}$/.test(ph)){setHint('#suPhoneHint','올바른 전화번호를 입력해주세요.');ok=false}else setHint('#suPhoneHint','')
+  if(!ok){toast('입력 내용을 확인해주세요');return}
+  users[id]={id,nick:$('#suNick').value.trim(),pw,email:em,phone:ph};saveAll();
+  e.target.reset();idChecked='';['#suIdHint','#suPwHint','#suPw2Hint'].forEach(h=>setHint(h,''));
+  toast('회원가입이 완료되었어요! 로그인해주세요');
+  LS.set('savedId',id);history_=[];go('login',false);
+});
+
+/* ---------- 홈 ---------- */
+let filter={times:[],cats:[]},draft={times:[],cats:[]},query='',chipCat='전체';
+function renderHome(){
+  $('#catChips').innerHTML=['전체',...CATS].map(c=>`<button class="chip ${c===chipCat?'on':''}" onclick="chipCat='${c}';renderHome()">${c}</button>`).join('');
+  const sort=$('#sort').value;
+  let list=STORES.filter(s=>{
+    if(chipCat!=='전체'&&s.cat!==chipCat)return false;
+    if(filter.cats.length&&!filter.cats.includes(s.cat))return false;
+    if(filter.times.length&&!filter.times.some(k=>{
+      if(k==='now')return isOpenNow(s);
+      const f=TIME_FILTERS.find(t=>t.k===k);return s.open<f.to&&s.close>f.from;
+    }))return false;
+    if(query){const q=query.toLowerCase();return s.name.toLowerCase().includes(q)||s.cat.includes(q)||s.addr.includes(q)||s.menu.some(m=>m.n.includes(q))}
+    return true;
+  });
+  list.sort((a,b)=>sort==='star'?avgStar(b)-avgStar(a):sort==='wish'?wishCount(b)-wishCount(a):b.rec-a.rec);
+  $('#cnt').textContent=list.length;
+  $('#storeList').innerHTML=list.length?list.map(cardHtml).join(''):`<div class="empty-state"><div class="e">🔍</div>조건에 맞는 가게가 없어요</div>`;
+  $('#filterBtn').classList.toggle('on',filter.times.length+filter.cats.length>0);
+}
+function cardHtml(s){
+  const on=wishes.includes(s.id);
+  return `<article class="card" onclick="openStore(${s.id})">
+    <div class="thumb ${s.g}">${s.emoji}<span class="open">${isOpenNow(s)?'영업중':'영업 전'}</span></div>
+    <div class="info">
+      <div class="meta"><span class="tag">${s.cat}</span>${pad(s.open)}:00 ~ ${pad(s.close%24)}:00</div>
+      <div class="name">${esc(s.name)}</div>
+      <div class="addr">📍 ${esc(s.addr)}</div>
+      <div class="bottom">
+        <div class="stat"><span class="s"><i>★</i> ${avgStar(s).toFixed(1)}</span><span class="w">찜 ${wishCount(s).toLocaleString()}</span></div>
+        <button class="heart ${on?'on':''}" onclick="event.stopPropagation();toggleWish(${s.id},this)" aria-label="찜">${on?'♥':'♡'}</button>
+      </div>
+    </div></article>`;
+}
+const pad=n=>String(n).padStart(2,'0');
+function toggleWish(id,el){
+  const i=wishes.indexOf(id);
+  if(i>=0){wishes.splice(i,1);toast('찜 목록에서 삭제했어요')}else{wishes.push(id);toast('찜 목록에 추가했어요 ❤️')}
+  saveAll();
+  if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  const act=document.querySelector('.screen.active').id;
+  if(act==='home')renderHome();if(act==='wish')renderWish();if(act==='store')renderStore();
+}
+$('#sort').addEventListener('change',renderHome);
+
+/* 검색 + 최근 검색어 */
+const qInput=$('#q'),recentBox=$('#recent');
+function renderRecent(){
+  recentBox.innerHTML=`<div class="rh">최근 검색어<button onmousedown="event.preventDefault();recent=[];saveAll();renderRecent()">전체 삭제</button></div>`+
+    (recent.length?recent.map((r,i)=>`<div class="ri" onmousedown="event.preventDefault();doSearch('${esc(r)}')"><span>🕘 ${esc(r)}</span><span class="x" onmousedown="event.preventDefault();event.stopPropagation();recent.splice(${i},1);saveAll();renderRecent()">✕</span></div>`).join(''):'<div class="empty">최근 검색 기록이 없어요</div>');
+}
+qInput.addEventListener('focus',()=>{renderRecent();recentBox.classList.add('show')});
+qInput.addEventListener('blur',()=>recentBox.classList.remove('show'));
+qInput.addEventListener('input',()=>{query=qInput.value.trim();renderHome()});
+qInput.addEventListener('keydown',e=>{if(e.key==='Enter'){doSearch(qInput.value.trim())}});
+function doSearch(v){
+  qInput.value=v;query=v;
+  if(v){recent=[v,...recent.filter(r=>r!==v)].slice(0,8);saveAll()}
+  qInput.blur();renderHome();
+}
+
+/* 필터 */
+function openFilter(){
+  draft={times:[...filter.times],cats:[...filter.cats]};renderFilter();openSheet('filterSheet');
+}
+function renderFilter(){
+  $('#fTime').innerHTML=TIME_FILTERS.map(t=>`<button class="opt ${draft.times.includes(t.k)?'on':''}" onclick="tog('times','${t.k}')">${t.l}</button>`).join('');
+  $('#fCat').innerHTML=CATS.map(c=>`<button class="opt ${draft.cats.includes(c)?'on':''}" onclick="tog('cats','${c}')">${c}</button>`).join('');
+}
+function tog(k,v){const a=draft[k];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v);renderFilter()}
+function resetFilter(){draft={times:[],cats:[]};renderFilter()}
+function applyFilter(){filter=draft;closeSheet();renderHome()}
+function openSheet(id){document.getElementById(id).classList.add('show')}
+function closeSheet(){document.querySelectorAll('.dim').forEach(d=>d.classList.remove('show'))}
+
+/* ---------- 찜 ---------- */
+function renderWish(){
+  const list=STORES.filter(s=>wishes.includes(s.id));
+  $('#wishList').innerHTML=list.length?list.map(cardHtml).join(''):`<div class="empty-state"><div class="e">🤍</div>아직 찜한 가게가 없어요<br><button class="btn pri" style="width:auto;padding:0 20px;margin-top:18px;height:44px;font-size:14px" onclick="go('home')">맛집 둘러보기</button></div>`;
+}
+
+/* ---------- 가게 ---------- */
+let cur=null,storeTab='menu',storeCat='전체',viewTime=null;
+function openStore(id){cur=storeById(id);storeTab='menu';storeCat='전체';viewTime=null;go('store');renderStore();$('#storeScroll').scrollTop=0}
+function renderStore(){
+  const s=cur,on=wishes.includes(s.id),rv=storeReviews(s);
+  const cats=['전체',...new Set(s.menu.map(m=>m.c))];
+  let body='';
+  if(storeTab==='menu'){
+    body=`<div class="cat-tabs">${cats.map(c=>`<button class="chip ${c===storeCat?'on':''}" onclick="storeCat='${c}';renderStore()">${c}</button>`).join('')}</div>`+
+      s.menu.filter(m=>storeCat==='전체'||m.c===storeCat).map(m=>`<div class="menu-item"><div class="ph">${m.e}</div><div class="mi"><div class="mn"><span>${esc(m.n)}</span><span class="mp">${won(m.p)}</span></div><div class="md">${esc(m.d)}</div></div></div>`).join('');
+  }else if(storeTab==='table'){
+    const t=viewTime||TIMES.find(x=>slotOpen(s,x))||TIMES[0];
+    body=`<p style="font-size:13px;color:var(--sub);margin-bottom:12px">시간을 선택하면 해당 시간의 테이블 현황을 볼 수 있어요.</p>
+      <div class="times" style="margin-bottom:18px">${TIMES.map(x=>`<button class="time ${x===t?'on':''}" ${slotOpen(s,x)?'':'disabled'} onclick="viewTime='${x}';renderStore()">${x}</button>`).join('')}</div>
+      <div class="legend"><span class="lg-a">예약 가능</span><span class="lg-x">예약 마감</span></div>
+      ${floorHtml(s,t,null,0,true)}`;
+  }else{
+    const avg=avgStar(s);
+    body=`<div class="rv-sum"><div class="big">${avg.toFixed(1)}</div><div>${starsHtml(avg)}<div style="font-size:13px;color:var(--sub)">리뷰 ${rv.length+57}개</div></div>
+      <button class="btn pri" style="width:auto;height:40px;padding:0 16px;font-size:14px;margin-left:auto" onclick="openReview()">✏️ 리뷰쓰기</button></div>`+
+      rv.map(r=>`<div class="review"><div class="rh"><div class="av">${esc(r.u[0])}</div><div><div class="who">${esc(r.u)}</div><div class="when">${starsHtml(r.s)} · ${r.d}</div></div></div><p>${esc(r.t)}</p></div>`).join('');
+  }
+  $('#storeScroll').innerHTML=`
+    <div class="hero ${s.g}">${s.emoji}<button class="iconbtn back" onclick="back()">←</button></div>
+    <div class="store-info">
+      <div class="t"><div><span class="tag">${s.cat}</span><h2 style="margin-top:6px">${esc(s.name)}</h2><div class="addr">📍 ${esc(s.addr)} · ${pad(s.open)}:00~${pad(s.close%24)}:00</div></div>
+      <button class="heart ${on?'on':''}" onclick="toggleWish(${s.id},this)" aria-label="찜">${on?'♥':'♡'}</button></div>
+      <div class="badges"><div class="badge"><i style="color:var(--star)">★</i>${avgStar(s).toFixed(1)}</div><div class="badge"><i style="color:var(--heart)">♥</i>찜 ${wishCount(s).toLocaleString()}</div><div class="badge" onclick="storeTab='review';renderStore()" style="cursor:pointer">💬 리뷰 ${rv.length+57}</div></div>
+    </div>
+    <div class="tabs">${[['menu','메뉴'],['table','테이블'],['review','리뷰']].map(([k,l])=>`<button class="${k===storeTab?'on':''}" onclick="storeTab='${k}';renderStore()">${l}</button>`).join('')}</div>
+    <div class="section">${body}</div>`;
+  const hb=$('#storeHeart');hb.textContent=on?'♥':'♡';hb.style.color=on?'var(--heart)':'';hb.onclick=()=>toggleWish(s.id,hb);
+}
+/* 결정적인 의사 랜덤으로 예약 현황 생성 */
+function hash(str){let h=0;for(const c of str)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function slotOpen(s,t){const h=parseInt(t);const hh=h<s.open?h+24:h;return hh>=s.open&&hh<s.close-0.5}
+function tableBooked(s,t,tb){
+  if(reservations.some(r=>r.store===s.id&&r.time===t&&r.table===tb&&r.status==='up'&&r.date===selDate))return true;
+  return hash(s.id+t+tb+selDate)%10<3;
+}
+function floorHtml(s,t,sel,people,readonly){
+  return `<div class="floor"><div class="tgrid">${TABLES.map(tb=>{
+    const x=tableBooked(s,t,tb.id);const small=!readonly&&people>tb.cap;
+    const cls=x?'x':tb.id===sel?'s':small?'small-cap':'';
+    const click=readonly||x||small?'':`onclick="pickTable('${tb.id}')"`;
+    return `<button class="tb ${tb.big?'big':''} ${cls}" ${click} ${x||small?'aria-disabled="true"':''}>${tb.cap}<small>${tb.id}${x?' · 마감':''}</small></button>`;
+  }).join('')}</div><div class="entr">— 입 구 —</div></div>`;
+}
+
+/* 리뷰 */
+let rvStar=0;
+function openReview(){rvStar=0;$('#rvText').value='';renderStarInput();openSheet('reviewSheet')}
+function renderStarInput(){$('#starInput').innerHTML=[1,2,3,4,5].map(i=>`<button class="${i<=rvStar?'on':''}" onclick="rvStar=${i};renderStarInput()" aria-label="${i}점">★</button>`).join('')}
+function submitReview(){
+  const t=$('#rvText').value.trim();
+  if(!rvStar){toast('별점을 선택해주세요');return}
+  if(t.length<10){toast('리뷰를 10자 이상 작성해주세요');return}
+  const u=users[me]||{id:'guest'};
+  (reviews[cur.id]=reviews[cur.id]||[]).unshift({u:u.nick||u.id,s:rvStar,t,d:new Date().toISOString().slice(0,10)});
+  saveAll();closeSheet();storeTab='review';renderStore();toast('리뷰가 등록되었어요. 감사합니다!');
+}
+
+/* ---------- 예약 ---------- */
+let rs={},rsStep=1,selDate='';
+function dates(){const a=[];const d=new Date();for(let i=0;i<10;i++){const x=new Date(d);x.setDate(d.getDate()+i);a.push(x)}return a}
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+selDate=ymd(new Date());
+function startReserve(){
+  rs={store:cur.id,items:{},table:null,people:2,time:null,cat:'전체'};rsStep=1;selDate=ymd(new Date());
+  go('reserve');renderReserve();
+}
+function reserveBack(){if(rsStep>1){rsStep--;renderReserve()}else back()}
+function renderReserve(){
+  const s=storeById(rs.store);
+  $('#rsTitle').textContent=s.name;
+  [...$('#rsSteps').children].forEach((d,i)=>{d.className=i+1===rsStep?'on':i+1<rsStep?'done':''});
+  const body=$('#rsBody'),next=$('#rsNext');
+  if(rsStep===1){
+    const cats=['전체',...new Set(s.menu.map(m=>m.c))];
+    const total=Object.entries(rs.items).reduce((a,[i,q])=>a+s.menu[i].p*q,0);
+    const cnt=Object.values(rs.items).reduce((a,b)=>a+b,0);
+    body.innerHTML=`<div class="section" style="min-height:100%">
+      <div class="cat-tabs">${cats.map(c=>`<button class="chip ${c===rs.cat?'on':''}" onclick="rs.cat='${c}';renderReserve()">${c}</button>`).join('')}</div>
+      ${s.menu.map((m,i)=>(rs.cat==='전체'||m.c===rs.cat)?`<div class="menu-item ${rs.items[i]?'sel':''}"><div class="ph">${m.e}</div><div class="mi">
+        <div class="mn"><span>${esc(m.n)}</span><span class="mp">${won(m.p)}</span></div><div class="md">${esc(m.d)}</div>
+        <div class="qty"><button onclick="qty(${i},-1)">−</button><span>${rs.items[i]||0}</span><button onclick="qty(${i},1)">+</button></div></div></div>`:'').join('')}
+      <p style="font-size:12px;color:var(--mute);margin-top:12px">※ 음식은 미리 선택하지 않고 방문 후 주문할 수도 있어요.</p></div>`;
+    next.textContent=cnt?`${cnt}개 · ${won(total)} · 다음`:'음식 선택 없이 다음';
+    next.disabled=false;
+  }else if(rsStep===2){
+    body.innerHTML=`<div class="section" style="min-height:100%">
+      <h4 style="font-size:14px;color:var(--sub);margin-bottom:10px">방문 날짜</h4>
+      <div class="datebar">${dates().map(d=>{const k=ymd(d);return `<button class="date ${k===selDate?'on':''}" onclick="selDate='${k}';rs.table=null;rs.time=null;renderReserve()"><small>${'일월화수목금토'[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join('')}</div>
+      <div class="stepper"><b>인원</b><div class="qty"><button onclick="ppl(-1)">−</button><span>${rs.people}명</span><button onclick="ppl(1)">+</button></div></div>
+      <div class="legend"><span class="lg-a">선택 가능</span><span class="lg-s">선택됨</span><span class="lg-x">예약 마감</span></div>
+      ${floorHtml(s,'__seat',rs.table,rs.people,false)}
+      <p style="font-size:12px;color:var(--mute);margin-top:10px">숫자는 테이블 좌석 수예요. 인원보다 작은 테이블은 선택할 수 없어요.</p></div>`;
+    next.textContent=rs.table?`${rs.table} 테이블 · 다음`:'자리를 선택해주세요';next.disabled=!rs.table;
+  }else if(rsStep===3){
+    body.innerHTML=`<div class="section" style="min-height:100%">
+      <h4 style="font-size:14px;color:var(--sub);margin-bottom:10px">${selDate.slice(5).replace('-','월 ')}일 · ${rs.table} 테이블 · ${rs.people}명</h4>
+      <div class="times">${TIMES.map(t=>{const ok=slotOpen(s,t)&&!tableBooked(s,t,rs.table)&&!pastSlot(t);return `<button class="time ${t===rs.time?'on':''}" ${ok?'':'disabled'} onclick="rs.time='${t}';renderReserve()">${t}</button>`}).join('')}</div>
+      ${rs.time?summaryHtml(s):''}</div>`;
+    next.textContent=rs.time?'예약 확정하기':'시간을 선택해주세요';next.disabled=!rs.time;
+  }
+  next.onclick=rsNext;
+}
+function pastSlot(t){if(selDate!==ymd(new Date()))return false;return parseInt(t)<=new Date().getHours()}
+function summaryHtml(s){
+  const items=Object.entries(rs.items).map(([i,q])=>({...s.menu[i],q}));
+  const total=items.reduce((a,m)=>a+m.p*m.q,0);
+  return `<h4 style="font-size:14px;color:var(--sub);margin:22px 0 4px">예약 내용 확인</h4>
+    <div class="sum-row"><span>가게</span><b>${esc(s.name)}</b></div>
+    <div class="sum-row"><span>일시</span><b>${selDate} ${rs.time}</b></div>
+    <div class="sum-row"><span>자리 / 인원</span><b>${rs.table} · ${rs.people}명</b></div>
+    <div class="sum-row"><span>메뉴</span><b style="text-align:right">${items.length?items.map(m=>`${esc(m.n)} ×${m.q}`).join('<br>'):'방문 후 주문'}</b></div>
+    ${items.length?`<div class="sum-row"><span>예상 금액</span><b style="color:var(--pri)">${won(total)}</b></div>`:''}`;
+}
+function qty(i,d){const v=(rs.items[i]||0)+d;if(v<=0)delete rs.items[i];else rs.items[i]=Math.min(v,20);renderReserve()}
+function ppl(d){rs.people=Math.min(12,Math.max(1,rs.people+d));const tb=TABLES.find(t=>t.id===rs.table);if(tb&&tb.cap<rs.people)rs.table=null;renderReserve()}
+function pickTable(id){rs.table=rs.table===id?null:id;rs.time=null;renderReserve()}
+function rsNext(){
+  if((rsStep===2&&!rs.table)||(rsStep===3&&!rs.time))return;
+  if(rsStep<3){rsStep++;renderReserve();$('#rsBody').scrollTop=0;return}
+  const s=storeById(rs.store);
+  const r={id:'r'+Date.now(),store:s.id,date:selDate,time:rs.time,table:rs.table,people:rs.people,
+    items:Object.entries(rs.items).map(([i,q])=>({n:s.menu[i].n,q,p:s.menu[i].p})),status:'up'};
+  reservations.unshift(r);saveAll();
+  $('#doneBody').innerHTML=`<div class="done-ic">✓</div><h2>예약이 완료되었어요!</h2>
+    <p style="color:var(--sub);margin-top:6px">방문 1시간 전에 알림을 보내드릴게요.</p>
+    <div class="receipt">${summaryHtml(s)}</div>
+    <button class="btn pri" onclick="history_=[];go('history',false)">예약 내역 보기</button>
+    <button class="btn" style="margin-top:8px;color:var(--sub)" onclick="history_=[];go('home',false)">홈으로</button>`;
+  go('done',false);
+}
+
+/* ---------- 방문 이력 ---------- */
+function renderHistory(){
+  const el=$('#histList');
+  if(!reservations.length){el.innerHTML=`<div class="empty-state"><div class="e">🧾</div>아직 방문 이력이 없어요</div>`;return}
+  el.innerHTML=reservations.map(r=>{
+    const s=storeById(r.store);const up=r.status==='up';
+    const tot=r.items.reduce((a,m)=>a+m.p*m.q,0);
+    return `<div class="hist"><div class="hh"><span class="status ${up?'st-up':'st-done'}">${up?'방문 예정':'방문 완료'}</span><span style="font-size:13px;color:var(--mute)">${r.date}</span></div>
+      <div class="hb" onclick="openStore(${s.id})"><div class="thumb ${s.g}">${s.emoji}</div><div><div class="hn">${esc(s.name)}</div>
+      <div class="hd">${r.time} · ${r.table} 테이블 · ${r.people}명</div><div class="hd">${r.items.length?esc(r.items.map(m=>m.n+' ×'+m.q).join(', '))+' · '+won(tot):'방문 후 주문'}</div></div></div>
+      <div class="ha">${up?`<button onclick="cancelRes('${r.id}')">예약 취소</button><button onclick="openStore(${s.id})">가게 보기</button>`:`<button onclick="openStore(${s.id});storeTab='review';renderStore();openReview()">리뷰 쓰기</button><button onclick="cur=storeById(${s.id});startReserve()">다시 예약</button>`}</div></div>`;
+  }).join('');
+}
+function cancelRes(id){
+  if(!confirm('예약을 취소할까요?'))return;
+  reservations=reservations.filter(r=>r.id!==id);saveAll();renderHistory();toast('예약이 취소되었어요');
+}
+
+/* ---------- 마이페이지 ---------- */
+function renderMy(){
+  const u=users[me]||{id:'guest',nick:'게스트'};
+  const nm=u.nick||u.id;
+  const myRv=Object.values(reviews).flat().filter(r=>r.u===nm).length;
+  $('#myBody').innerHTML=`
+    <div class="profile"><div class="av">${esc(nm[0])}</div><div><div class="pn">${esc(nm)}</div><div class="pi">@${esc(u.id)}</div></div></div>
+    <div class="mystats"><div onclick="go('wish')"><b>${wishes.length}</b><span>찜</span></div><div onclick="go('history')"><b>${reservations.length}</b><span>예약</span></div><div><b>${myRv}</b><span>리뷰</span></div></div>
+    <div class="menu-list">
+      <button onclick="toast('이메일: ${esc(u.email||'미등록')}')">내 정보 <span>${esc(u.email||'')} ›</span></button>
+      <button onclick="toast('전화번호: ${esc(u.phone||'미등록')}')">연락처 <span>${esc(u.phone||'')} ›</span></button>
+      <button onclick="toast('알림 설정은 준비 중이에요')">알림 설정 <span>›</span></button>
+      <button onclick="toast('고객센터: 1588-0000')">고객센터 <span>›</span></button>
+    </div>
+    <div class="menu-list"><button class="red" onclick="logout()">로그아웃</button></div>
+    <p style="text-align:center;font-size:12px;color:var(--mute);margin:16px 0">테이블잇 v1.0 · 데모 데이터는 이 브라우저에만 저장돼요</p>`;
+}
+function logout(){if(!confirm('로그아웃 할까요?'))return;me=null;saveAll();history_=[];toast('로그아웃 되었어요');go('login',false)}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+</script>
+</body>
+</html>
