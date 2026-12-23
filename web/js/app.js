@@ -54,10 +54,10 @@ function setRole(role) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-back],[data-sheet],[data-close],[data-role]');
+  const t = e.target.closest('[data-tab],[data-replace],[data-back],[data-sheet],[data-close],[data-role]');
   if (e.target.classList.contains('dim')) return closeSheets();
   if (!t) return;
-  if (t.dataset.tab) {
+  if (t.dataset.tab || 'replace' in t.dataset) {
     e.preventDefault();
     if (t.hash !== location.hash) { replacing = true; location.replace(t.hash); }
   } else if ('back' in t.dataset) {
@@ -74,4 +74,4 @@ document.addEventListener('submit', e => e.preventDefault());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
 window.addEventListener('hashchange', show);
 if (document.querySelector('[data-role]')) setRole('guest');
-show();
+// 첫 화면은 qr-entry.js(손님) / owner-qr.js(사장님)에서 show() 로 엽니다.

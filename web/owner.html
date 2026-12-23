@@ -16,6 +16,7 @@
     <div class="topbar"><span class="side"></span><h1>예약 관리</h1><span class="side"></span></div>
     <div class="scroll stack">
       <div class="head-row"><h2 style="font-size:20px">스시 하루</h2><span class="note">12월 23일 (수)</span></div>
+      <a class="now" href="#booking-now"><span class="now-ic">🔔</span><span class="now-t"><b>새 추가 주문 · A1 자리</b>연어 덮밥 1, 우동 1</span><span class="now-go">확인</span></a>
       <div class="nums"><div><b>2</b><span>승인 대기</span></div><div><b>2</b><span>확정</span></div><div><b>1</b><span>방문 완료</span></div></div>
       <div class="seg"><a data-tab="wait" href="#bookings/wait">대기</a><a data-tab="ok" href="#bookings/ok">확정</a><a data-tab="done" href="#bookings/done">완료</a></div>
       <div data-panel="wait">
@@ -26,7 +27,7 @@
       </div>
       <div data-panel="ok">
         <div class="hist"><div class="hh"><span class="status st-ok">이용 중</span><span class="note">12.23 (수) 18:00</span></div>
-          <a href="#booking-now" style="display:block"><div class="hn">맛집탐험가</div><div class="hd">A1 자리 · 2명</div><div class="hd">디너 오마카세 2 · 220,000원</div></a><div class="extra">추가 주문 2개 · 26,000원</div></div>
+          <a href="#booking-now" style="display:block"><div class="hn">맛집탐험가</div><div class="hd">A1 자리 · 2명</div><div class="hd">디너 오마카세 2 · 220,000원</div></a><div class="extra">추가 주문 3개 · 35,000원</div></div>
         <div class="hist"><div class="hh"><span class="status st-ok">확정</span><span class="note">12.23 (수) 19:00</span></div>
           <a href="#booking" style="display:block"><div class="hn">혼밥러</div><div class="hd">B1 자리 · 1명</div><div class="hd">연어 덮밥 1 · 17,000원</div></a></div>
       </div>
@@ -72,10 +73,14 @@
         <div class="sum-row"><span>미리 결제</span><b>220,000원</b></div>
       </div>
       <div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">18:40</span></div>
-        <div class="sum-row"><span>연어 덮밥 1</span><b>17,000원</b></div>
-        <div class="sum-row"><span>우동 1</span><b>9,000원</b></div>
-        <div class="sum-row"><span>식사 후 받을 금액</span><b>26,000원</b></div>
+        <div class="sum-row"><span>연어 덮밥 1 <span class="status st-up">조리 중</span></span><b>17,000원</b></div>
+        <div class="sum-row"><span>우동 1 <span class="status st-new">접수</span></span><b>9,000원</b></div>
+        <div class="state-btns"><button type="button" class="opt">조리 시작</button><button type="button" class="opt">조리 완료</button></div>
       </div>
+      <div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">18:20</span></div>
+        <div class="sum-row"><span>우동 1 <span class="status st-done">완료</span></span><b>9,000원</b></div>
+      </div>
+      <div class="block head-row"><h2>식사 후 받을 금액</h2><b style="font-size:20px;color:var(--pri-d)">35,000원</b></div>
     </div>
     <div class="cta"><a class="btn pri" href="#bookings/done">결제 받고 이용 완료</a></div>
   </section>
@@ -154,7 +159,7 @@
   <!-- 자리 배치 관리 -->
   <section class="screen has-nav" data-screen="seats">
     <div class="topbar"><span class="side"></span><h1>자리 배치 관리</h1><span class="side"></span></div>
-    <div class="scroll stack"><div class="block">
+    <div class="scroll stack"><div class="menu-list"><a href="#qr">테이블 QR 코드 <span>›</span></a></div><div class="block">
       <div class="head-row"><h2>12월 23일 18:00</h2><a class="edit" href="#seats-edit">배치 수정</a></div>
       <div class="legend"><span class="lg-a">빈자리</span><span class="lg-x">예약됨</span></div>
         <div class="floor"><div class="tgrid">
@@ -172,6 +177,17 @@
         </div><div class="entr">입구</div></div>
     </div>
     <div class="nums"><div><b>5</b><span>1인석</span></div><div><b>4</b><span>2인석</span></div><div><b>2</b><span>6인석</span></div></div></div>
+  </section>
+
+  <!-- 테이블 QR 코드 -->
+  <section class="screen" data-screen="qr">
+    <div class="topbar"><a class="iconbtn" data-back href="#seats" aria-label="뒤로">←</a><h1>테이블 QR 코드</h1><span class="side"></span></div>
+    <div class="scroll stack">
+      <p class="note no-print" style="margin-bottom:12px">인쇄해서 각 테이블에 붙여주세요. QR을 누르면 손님 화면을 미리 볼 수 있어요.</p>
+      <p class="block alert note no-print" id="qr-local" hidden>지금은 내 컴퓨터에서만 열리는 주소예요. 이 QR은 휴대폰에서 열리지 않으니, 사이트를 인터넷에 올린 뒤 인쇄하세요.</p>
+      <div class="qr-list" id="qr-list"></div>
+    </div>
+    <div class="cta"><button type="button" class="btn pri" id="qr-print">인쇄</button></div>
   </section>
 
   <!-- 자리 배치 수정 -->
@@ -319,6 +335,9 @@
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-close>등록</button></div>
   </div></div>
 </div>
+<script src="js/lib/qrcode.js"></script>
+<script src="js/api.js"></script>
 <script src="js/app.js"></script>
+<script src="js/owner-qr.js"></script>
 </body>
 </html>
