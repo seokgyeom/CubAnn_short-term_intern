@@ -1,0 +1,303 @@
+/* 사장님 페이지 */
+const me = { nick: '하루사장', id: 'owner1234', photo: '', email: 'owner@example.com', phone: '010-0000-0000', bizNo: '000-00-00000' };
+const store = STORES[0];
+const item = (i, qty, note = '', state = 'received') => { const m = store.menus[i]; return { name: m.name, menu: m, qty, note, sum: m.price * qty, state }; };
+const bookings = [
+  { id: 1, guest: '맛집탐험가', phone: '010-0000-0000', date: dayFrom(3), time: '18:00', table: 'A2', people: 2, status: 'waiting', items: [item(0, 2, '고추냉이 적게'), item(3, 1)], allergies: ['새우'], orders: [] },
+  { id: 2, guest: '먹방러', phone: '010-0000-0000', date: dayFrom(4), time: '12:00', table: 'C1', people: 5, status: 'waiting', items: [item(0, 5)], allergies: [], orders: [] },
+  { id: 3, guest: '맛집탐험가', phone: '010-0000-0000', date: today(), time: '18:00', table: 'A1', people: 2, status: 'seated', items: [item(1, 2)], allergies: ['새우'],
+    orders: [{ time: '18:20', items: [item(3, 1, '', 'done')] }, { time: '18:40', items: [item(2, 1, '', 'cooking'), item(3, 1)] }] },
+  { id: 4, guest: '혼밥러', phone: '010-0000-0000', date: today(), time: '19:00', table: 'B1', people: 1, status: 'confirmed', items: [item(2, 1)], allergies: ['우유'], orders: [] },
+  { id: 5, guest: '맛잘알', phone: '010-0000-0000', date: today(), time: '12:00', table: 'A3', people: 2, status: 'done', items: [item(0, 2)], allergies: [], orders: [] },
+];
+const STATUS = { waiting: ['승인 대기', 'st-up'], confirmed: ['확정', 'st-ok'], seated: ['이용 중', 'st-ok'], done: ['방문 완료', 'st-done'], rejected: ['거절', 'st-done'] };
+let booking = null, replying = null;
+const redraw = () => render[$('.screen.active').dataset.screen]?.();
+const bookingOf = el => bookings.find(b => b.id === Number(el.dataset.id));
+const extraItems = b => b.orders.flatMap(o => o.items);
+
+/* ---------- 예약 관리 ---------- */
+render.bookings = () => {
+  const by = (...s) => bookings.filter(b => s.includes(b.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $('#bk-store').textContent = store.name;
+  $('#bk-today').textContent = dateLabel(today());
+  $('#bk-nums').innerHTML = [['승인 대기', by('waiting')], ['확정', by('confirmed', 'seated')], ['방문 완료', by('done')]].map(([l, a]) => `<div><b>${a.length}</b><span>${l}</span></div>`).join('');
+  const fresh = bookings.find(b => b.status === 'seated' && extraItems(b).some(i => i.state === 'received'));
+  $('#bk-new').innerHTML = fresh ? `<a class="now" href="#booking" data-act="openBooking" data-id="${fresh.id}"><span class="now-ic">🔔</span><span class="now-t"><b>새 추가 주문 · ${esc(fresh.table)} 자리</b>${esc(itemNames(extraItems(fresh).filter(i => i.state === 'received')))}</span><span class="now-go">확인</span></a>` : '';
+  const card = b => `<div class="hist"><div class="hh"><span class="status ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span><span class="note">${dateLabel(b.date)} ${b.time}</span></div>
+    <a href="#booking" style="display:block" data-act="openBooking" data-id="${b.id}"><div class="hn">${esc(b.guest)}</div><div class="hd">${esc(b.table)} 자리 · ${b.people}명</div><div class="hd">${b.items.length ? `${esc(itemNames(b.items))} · ${won(sumOf(b.items))}` : '메뉴는 가게에서 주문'}</div></a>
+    ${extraItems(b).length ? `<div class="extra">추가 주문 ${extraItems(b).reduce((a, i) => a + i.qty, 0)}개 · ${won(sumOf(extraItems(b)))}</div>` : ''}
+    ${b.status === 'waiting' ? `<div class="two" style="margin-top:12px"><button type="button" class="btn ghost low" data-act="askReject" data-id="${b.id}">거절</button><button type="button" class="btn pri low" data-act="askApprove" data-id="${b.id}">승인</button></div>` : ''}</div>`;
+  const fill = (id, list) => { $(id).innerHTML = list.map(card).join('') || '<div class="empty-state">예약이 없어요</div>'; };
+  fill('#bk-wait', by('waiting'));
+  fill('#bk-ok', by('seated', 'confirmed'));
+  fill('#bk-done', by('done', 'rejected'));
+};
+act.openBooking = el => { booking = bookingOf(el); };
+render.booking = () => {
+  if (!booking) return 'bookings';
+  const b = booking, risky = [...b.items, ...extraItems(b)].filter(i => i.menu.allergens.some(a => b.allergies.includes(a)));
+  const names = [...new Set(risky.map(i => i.name))].join(', ');
+  const cook = (i, oi, ii) => `<div class="sum-row cook"><span>${esc(i.name)} ${i.qty} <span class="status ${COOK[i.state][1]}">${COOK[i.state][0]}</span></span>
+    ${i.state === 'done' ? `<b>${won(i.sum)}</b>` : `<button type="button" class="opt" data-act="cook" data-id="${oi}" data-v="${ii}">${i.state === 'received' ? '조리 시작' : '조리 완료'}</button>`}</div>`;
+  $('#bd-body').innerHTML = `<div class="block"><div class="head-row"><h2>${esc(b.guest)}</h2><span class="status ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>
+      ${row('일시', `${dateLabel(b.date)} ${b.time}`)}${row('자리', `${esc(b.table)} · ${b.people}명`)}${row('전화번호', b.phone)}${b.reason ? row('거절 이유', esc(b.reason)) : ''}</div>
+    ${b.allergies.length ? `<div class="block alert"><h2>손님 알레르기</h2><b>${b.allergies.join(', ')}</b><p class="note" style="margin-top:4px">${names ? `${esc(names)}에 들어 있어요.` : '주문한 메뉴에는 들어 있지 않아요.'}</p></div>` : ''}
+    <div class="block"><h2>예약 메뉴</h2>${b.items.map(i => `<div class="sum-row"><span>${esc(i.name)} ${i.qty}${i.note ? `<div class="note">요청: ${esc(i.note)}</div>` : ''}</span><b>${won(i.sum)}</b></div>`).join('')}${row('미리 결제', won(sumOf(b.items)))}</div>
+    ${b.orders.map((o, oi) => `<div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">${o.time}</span></div>${o.items.map((i, ii) => cook(i, oi, ii)).join('')}</div>`).reverse().join('')}
+    ${b.orders.length ? `<div class="block head-row"><h2>${b.status === 'done' ? '식사 후 받은 금액' : '식사 후 받을 금액'}</h2><b style="font-size:20px;color:var(--pri-d)">${won(sumOf(extraItems(b)))}</b></div>` : ''}`;
+  $('#bd-cta').innerHTML = { waiting: `<button type="button" class="btn ghost wide" data-act="askReject" data-id="${b.id}">거절</button><button type="button" class="btn pri" data-act="askApprove" data-id="${b.id}">승인</button>`,
+    confirmed: '<button type="button" class="btn pri" data-act="arrive">손님 도착</button>', seated: `<button type="button" class="btn pri" data-act="finish">${b.orders.length ? '결제 받고 이용 완료' : '이용 완료'}</button>` }[b.status] || '';
+  $('#bd-cta').hidden = !$('#bd-cta').innerHTML;
+};
+act.cook = el => { const i = booking.orders[el.dataset.id].items[el.dataset.v]; i.state = i.state === 'received' ? 'cooking' : 'done'; render.booking(); };
+act.arrive = () => {
+  if (bookings.some(b => b.status === 'seated' && b.table === booking.table)) return toast(`${booking.table} 자리는 아직 이용 중이에요`);
+  booking.status = 'seated'; render.booking(); toast('이용 중으로 바꿨어요');
+};
+act.finish = () => {
+  if (extraItems(booking).some(i => i.state !== 'done')) return toast('아직 조리가 끝나지 않은 메뉴가 있어요');
+  booking.status = 'done'; toast('이용 완료로 바꿨어요'); location.hash = '#bookings/done';
+};
+const bookingLine = b => `${b.guest} · ${dateLabel(b.date)} ${b.time} · ${b.table} · ${b.people}명`;
+act.askApprove = el => { booking = bookingOf(el); $('#approve-text').textContent = bookingLine(booking); openSheet('approve'); };
+act.askReject = el => { booking = bookingOf(el); $('#reject-text').textContent = bookingLine(booking); $('#reject-reason').value = ''; openSheet('reject'); };
+const afterAnswer = tab => { closeSheets(); if (location.hash === '#bookings/' + tab) render.bookings(); else location.hash = '#bookings/' + tab; };
+act.approve = () => {
+  const b = booking;
+  if (bookings.some(x => x !== b && ['confirmed', 'seated'].includes(x.status) && x.table === b.table && x.date === b.date && x.time === b.time)) return toast('같은 시간에 이미 확정된 예약이 있어요');
+  b.status = 'confirmed'; toast('예약을 승인했어요'); afterAnswer('ok');
+};
+act.reject = () => {
+  const reason = $('#reject-reason').value.trim();
+  if (!reason) return fail($('#reject-reason'), '거절 이유를 적어주세요');
+  Object.assign(booking, { status: 'rejected', reason }); toast('예약을 거절했어요'); afterAnswer('wait');
+};
+
+/* ---------- 가게와 메뉴 ---------- */
+render.shop = () => {
+  $('#sh-info').innerHTML = `${picture('photo-box', store)}<div class="head-row" style="margin-top:14px"><h2>${esc(store.name)}</h2><a class="edit" href="#shop-edit">가게 정보 수정</a></div>
+    ${row('음식 종류', store.cat)}${row('위치', esc(store.addr))}${row('영업시간', `${store.open} ~ ${store.close}`)}`;
+  $('#sh-count').textContent = `메뉴 ${store.menus.length}개`;
+  $('#sh-menus').innerHTML = store.menus.map(m => `<div class="menu-item">${picture('ph', m)}<div class="mi"><div class="mn"><span>${esc(m.name)}</span><span class="mp">${won(m.price)}</span></div><div class="md">${esc(m.desc)}</div><div class="md">알레르기: ${m.allergens.join(', ') || '없음'}</div><a class="edit" href="#menu-edit" data-act="editMenu" data-id="${m.id}">수정</a></div></div>`).join('');
+};
+let shopPhoto = '';
+const drawShopPhoto = () => { $('#sf-photo').innerHTML = picture('photo-box', { ...store, photo: shopPhoto }); };
+render['shop-edit'] = () => {
+  shopPhoto = store.photo;
+  drawShopPhoto();
+  $('#g1').value = store.name; $('#g2').value = store.addr; $('#g3').value = store.open; $('#g4').value = store.close;
+  $('#sf-cats').innerHTML = CATEGORIES.map(c => `<label class="opt pick"><input type="radio" name="cat" value="${c}" ${c === store.cat ? 'checked' : ''}>${c}</label>`).join('');
+};
+$('#sf-file').addEventListener('change', e => readPhoto(e.target, url => { shopPhoto = url; drawShopPhoto(); }));
+act.saveShop = () => {
+  const [name, addr, open, close] = [1, 2, 3, 4].map(i => $('#g' + i));
+  if (!name.value.trim()) return fail(name, '가게 이름을 입력해주세요');
+  if (!addr.value.trim()) return fail(addr, '위치를 입력해주세요');
+  if (!open.value || !close.value || open.value >= close.value) return fail(close, '닫는 시간은 여는 시간보다 늦어야 해요');
+  Object.assign(store, { name: name.value.trim(), addr: addr.value.trim(), open: open.value, close: close.value, cat: $('input[name="cat"]:checked').value, photo: shopPhoto });
+  toast('가게 정보를 바꿨어요'); location.hash = '#shop';
+};
+
+/* 메뉴 추가 / 수정 */
+let menuTarget = null, menuDraft = null, groupIndex = -1;
+const startMenu = m => {
+  menuTarget = m;
+  menuDraft = m ? { ...m, groups: structuredClone(m.groups) } : { emoji: '🍽', photo: '', name: '', price: '', desc: '', allergens: [], groups: [] };
+};
+act.addMenu = () => startMenu(null);
+act.editMenu = el => startMenu(store.menus.find(m => m.id === Number(el.dataset.id)));
+const drawMenuPhoto = () => { $('#mf-photo').innerHTML = picture('photo-box g8', menuDraft); };
+const optionText = g => `${g.required ? '필수' : '선택'} · ${g.options.map(o => esc(o.name) + (o.price ? ` +${won(o.price)}` : '')).join(', ')}`;
+const drawGroups = () => { $('#mf-groups').innerHTML = menuDraft.groups.map((g, i) => `<div class="optbox"><div class="head-row"><b>${esc(g.name)}</b><span><button type="button" class="edit" data-act="editGroup" data-id="${i}">수정</button> <button type="button" class="edit red" data-act="removeGroup" data-id="${i}" style="margin-left:10px">삭제</button></span></div><p class="note">${optionText(g)}</p></div>`).join(''); };
+render['menu-edit'] = () => {
+  if (!menuDraft) return 'shop';
+  $('#mf-title').textContent = menuTarget ? '메뉴 수정' : '메뉴 추가';
+  $('#mf-delete').hidden = !menuTarget;
+  $('#mf-save').textContent = menuTarget ? '저장' : '추가';
+  $('#m4').value = menuDraft.name; $('#m5').value = menuDraft.price; $('#m6').value = menuDraft.desc;
+  $('#mf-allergy').innerHTML = allergyHtml(menuDraft.allergens, 'menu-allergy');
+  drawMenuPhoto(); drawGroups();
+};
+$('#mf-file').addEventListener('change', e => readPhoto(e.target, url => { menuDraft.photo = url; drawMenuPhoto(); }));
+act.saveMenu = () => {
+  const price = Number($('#m5').value);
+  if (!$('#m4').value.trim()) return fail($('#m4'), '메뉴 이름을 입력해주세요');
+  if (!Number.isInteger(price) || price <= 0) return fail($('#m5'), '가격을 숫자로 입력해주세요');
+  Object.assign(menuDraft, { name: $('#m4').value.trim(), price, desc: $('#m6').value.trim(), allergens: checkedValues('menu-allergy') });
+  if (menuTarget) Object.assign(menuTarget, menuDraft); else store.menus.push({ id: newId(), ...menuDraft });
+  toast(menuTarget ? '메뉴를 수정했어요' : '메뉴를 추가했어요'); menuDraft = null; location.hash = '#shop';
+};
+act.deleteMenu = () => { store.menus.splice(store.menus.indexOf(menuTarget), 1); menuDraft = null; closeSheets(); toast('메뉴를 삭제했어요'); location.hash = '#shop'; };
+
+/* 옵션 창 */
+const choiceRow = (o = { name: '', price: 0 }) => `<div class="row og-row"><input class="input" placeholder="항목 이름" aria-label="항목 이름" value="${esc(o.name)}"><input class="input" type="number" min="0" step="100" aria-label="추가 금액" value="${o.price}"><button type="button" class="edit red" data-act="removeChoice" aria-label="항목 삭제">✕</button></div>`;
+function openGroup(g) {
+  $('#og-name').value = g ? g.name : '';
+  $('#og-required').checked = !!g?.required; $('#og-multiple').checked = !!g?.multiple;
+  $('#og-list').innerHTML = (g ? g.options : [undefined, undefined]).map(o => choiceRow(o)).join('');
+  openSheet('option-sheet');
+}
+act.addGroup = () => { groupIndex = -1; openGroup(null); };
+act.editGroup = el => { groupIndex = Number(el.dataset.id); openGroup(menuDraft.groups[groupIndex]); };
+act.removeGroup = el => { menuDraft.groups.splice(el.dataset.id, 1); drawGroups(); };
+act.addChoice = () => $('#og-list').insertAdjacentHTML('beforeend', choiceRow());
+act.removeChoice = el => el.closest('.og-row').remove();
+act.saveGroup = () => {
+  const name = $('#og-name').value.trim();
+  const options = $$('.og-row').map(r => { const [n, p] = $$('input', r); return { name: n.value.trim(), price: Math.max(0, Math.round(Number(p.value) || 0)) }; }).filter(o => o.name);
+  if (!name) return fail($('#og-name'), '옵션 이름을 입력해주세요');
+  if (!options.length) return toast('항목을 하나 이상 입력해주세요');
+  const g = { name, required: $('#og-required').checked, multiple: $('#og-multiple').checked, options };
+  if (groupIndex < 0) menuDraft.groups.push(g); else menuDraft.groups[groupIndex] = g;
+  closeSheets(); drawGroups();
+};
+
+/* ---------- 자리 현황 ---------- */
+let seatTime = null;
+render.seats = () => {
+  const times = hoursOf(store);
+  if (!times.includes(seatTime)) seatTime = times.includes('18:00') ? '18:00' : times[0];
+  $('#se-title').textContent = `${dateLabel(today())} ${seatTime}`;
+  $('#se-times').innerHTML = times.map(t => `<button type="button" class="chip ${t === seatTime ? 'on' : ''}" data-act="seatTime" data-id="${t}">${t}</button>`).join('');
+  $('#se-board').innerHTML = boardHtml(store.tables, t => bookings.some(b => b.table === t.name && b.date === today() && b.time === seatTime && ['confirmed', 'seated'].includes(b.status)) ? { cls: 'x', note: '예약' } : {});
+  const caps = [...new Set(store.tables.map(t => t.cap))].sort((a, b) => a - b);
+  $('#se-nums').innerHTML = caps.map(c => `<div><b>${store.tables.filter(t => t.cap === c).length}</b><span>${c}인석</span></div>`).join('');
+};
+act.seatTime = el => { seatTime = el.dataset.id; render.seats(); };
+
+/* ---------- 자리 배치 수정 (끌어서 이동, 모서리로 크기 조절) ---------- */
+const MIN = 40, STEP = 4;
+const snap = n => Math.round(n / STEP) * STEP;
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+let seats = [], picked = null;
+const board = $('#ed-board');
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const isOverlapped = t => seats.some(o => o !== t && overlap(o, t));
+const current = () => seats.find(t => t.id === picked);
+function drawBoard() {
+  board.innerHTML = boardHtml(seats, t => ({ cls: `${t.id === picked ? 's' : ''} ${isOverlapped(t) ? 'bad' : ''}` }), 'pickSeat');
+  const el = $(`[data-id="${picked}"]`, board);
+  if (el) el.insertAdjacentHTML('beforeend', ['tl', 'tr', 'bl', 'br'].map(c => `<i class="hd ${c}" data-corner="${c}"></i>`).join(''));
+}
+function drawSeatForm() {
+  const t = current();
+  $('#ed-form').hidden = !t; $('#ed-empty').hidden = !!t;
+  if (!t) return;
+  $('#t1').value = t.name; $('#ed-cap').textContent = t.cap + '명'; $('#t2').value = t.w; $('#t3').value = t.h;
+  $$('input[name="shape"]').forEach(i => { i.checked = i.value === t.shape; });
+}
+const drawEditor = () => { drawBoard(); drawSeatForm(); };
+render['seats-edit'] = () => { seats = structuredClone(store.tables); picked = seats[0]?.id ?? null; drawEditor(); };
+
+let drag = null;
+board.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-id]');
+  if (!el) { picked = null; return drawEditor(); }
+  picked = Number(el.dataset.id);
+  const r = board.getBoundingClientRect(), t = current();
+  drag = { id: e.pointerId, corner: e.target.dataset.corner, sx: e.clientX, sy: e.clientY, kx: BOARD.w / r.width, ky: BOARD.h / r.height, from: { ...t } };
+  board.setPointerCapture(e.pointerId);
+  e.preventDefault();
+  drawEditor();
+});
+board.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const t = current(), f = drag.from, dx = (e.clientX - drag.sx) * drag.kx, dy = (e.clientY - drag.sy) * drag.ky;
+  if (!drag.corner) {
+    t.x = clamp(snap(f.x + dx), 0, BOARD.w - t.w);
+    t.y = clamp(snap(f.y + dy), 0, BOARD.h - t.h);
+  } else {
+    if (drag.corner[1] === 'r') t.w = clamp(snap(f.w + dx), MIN, BOARD.w - f.x);
+    else { t.x = clamp(snap(f.x + dx), 0, f.x + f.w - MIN); t.w = f.x + f.w - t.x; }
+    if (drag.corner[0] === 'b') t.h = clamp(snap(f.h + dy), MIN, BOARD.h - f.y);
+    else { t.y = clamp(snap(f.y + dy), 0, f.y + f.h - MIN); t.h = f.y + f.h - t.y; }
+  }
+  drawEditor();
+});
+['pointerup', 'pointercancel'].forEach(n => board.addEventListener(n, () => { drag = null; }));
+act.pickSeat = el => { if (picked !== Number(el.dataset.id)) { picked = Number(el.dataset.id); drawEditor(); } };
+board.addEventListener('keydown', e => {      // 키보드 방향키로도 이동
+  const d = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] }[e.key], t = current();
+  if (!d || !t) return;
+  e.preventDefault();
+  t.x = clamp(t.x + d[0], 0, BOARD.w - t.w); t.y = clamp(t.y + d[1], 0, BOARD.h - t.h);
+  drawEditor();
+  $(`[data-id="${picked}"]`, board).focus({ preventScroll: true });
+});
+$('#t1').addEventListener('input', e => { current().name = e.target.value.trim(); drawBoard(); });
+$('#t2').addEventListener('change', e => { const t = current(); t.w = clamp(snap(Number(e.target.value) || t.w), MIN, BOARD.w - t.x); drawEditor(); });
+$('#t3').addEventListener('change', e => { const t = current(); t.h = clamp(snap(Number(e.target.value) || t.h), MIN, BOARD.h - t.y); drawEditor(); });
+$$('input[name="shape"]').forEach(i => i.addEventListener('change', () => { current().shape = i.value; drawBoard(); }));
+act.seatCap = el => { const t = current(); t.cap = clamp(t.cap + Number(el.dataset.v), 1, 20); drawEditor(); };
+act.addSeat = () => {
+  let n = 1;
+  while (seats.some(t => t.name === 'D' + n)) n++;
+  const t = { id: newId(), name: 'D' + n, cap: 2, x: 0, y: 0, w: 60, h: 48, shape: 'square', qr: null };
+  // 비어 있는 곳을 찾아 놓고, 없으면 가운데에 둡니다.
+  let placed = false;
+  for (let y = 0; y <= BOARD.h - t.h && !placed; y += STEP) for (let x = 0; x <= BOARD.w - t.w && !placed; x += STEP) {
+    if (!seats.some(o => overlap(o, { ...t, x, y }))) { t.x = x; t.y = y; placed = true; }
+  }
+  if (!placed) { t.x = 128; t.y = 176; }
+  seats.push(t); picked = t.id; drawEditor();
+};
+act.removeSeat = () => {
+  const old = store.tables.find(t => t.id === picked);
+  if (old && bookings.some(b => b.table === old.name && ['waiting', 'confirmed', 'seated'].includes(b.status))) return toast(`${old.name} 자리에는 예약이 있어서 삭제할 수 없어요`);
+  seats = seats.filter(t => t.id !== picked); picked = null; drawEditor();
+};
+act.saveSeats = () => {
+  if (!seats.length) return toast('자리를 하나 이상 만들어주세요');
+  if (seats.some(t => !t.name)) return toast('이름이 없는 자리가 있어요');
+  if (new Set(seats.map(t => t.name)).size !== seats.length) return toast('이름이 같은 자리가 있어요');
+  if (seats.some(isOverlapped)) return toast('겹친 자리가 있어요. 빨간 자리를 옮겨주세요');
+  for (const old of store.tables) {              // 자리 이름이 바뀌면 예약에도 반영
+    const now = seats.find(t => t.id === old.id);
+    if (now && now.name !== old.name) bookings.filter(b => b.table === old.name && !b.moved).forEach(b => { b.table = now.name; b.moved = true; });
+  }
+  bookings.forEach(b => { delete b.moved; });
+  store.tables = seats; seats = [];
+  toast('자리 배치를 바꿨어요'); location.hash = '#seats';
+};
+
+/* ---------- 테이블 QR ---------- */
+function qrUrl(token) {
+  const url = new URL('index.html', location.href);
+  url.search = ''; url.hash = '';
+  url.searchParams.set('qr', token);
+  return url.href;
+}
+render.qr = () => {
+  $('#qr-list').innerHTML = store.tables.map(t => {
+    if (!t.qr) return `<div class="qr-card no-print"><div class="qr-none">새로 만든 자리의 QR은 서버를 연결하면 나와요</div><b>${esc(t.name)} 자리</b></div>`;
+    const url = qrUrl(t.qr), qr = qrcode(0, 'M');
+    qr.addData(url); qr.make();
+    return `<a class="qr-card" href="${esc(url)}" target="_blank"><img src="${qr.createDataURL(8, 32)}" alt="${esc(t.name)} 자리 QR 코드"><b>${esc(t.name)} 자리</b><span>찍으면 바로 주문할 수 있어요</span></a>`;
+  }).join('');
+  $('#qr-local').hidden = !(location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
+};
+act.printQr = () => window.print();
+
+/* ---------- 분석: 리뷰 답글 ---------- */
+render.stats = () => {
+  $('#rv-list').innerHTML = reviewSummary(store) + store.reviews.map(r => reviewHtml(r, `<button type="button" class="edit" data-act="openReply" data-id="${r.id}">답글 쓰기</button>`)).join('');
+};
+act.openReply = el => { replying = store.reviews.find(r => r.id === Number(el.dataset.id)); $('#reply-to').textContent = `${replying.user}: ${replying.text}`; $('#reply-text').value = ''; openSheet('reply'); };
+act.saveReply = () => {
+  const text = $('#reply-text').value.trim();
+  if (!text) return fail($('#reply-text'), '답글 내용을 적어주세요');
+  replying.reply = text; closeSheets(); render.stats(); toast('답글을 등록했어요');
+};
+
+/* ---------- 마이페이지 ---------- */
+render.my = () => { $('#my-nick').textContent = me.nick; $('#my-id').textContent = `${me.id} · ${store.name}`; avatar($('#my-av'), me); };
+render.profile = () => { fillProfile(me); $('#p6').value = me.bizNo; };
+act.saveProfile = () => {
+  const biz = $('#p6');
+  if (!/^\d{3}-?\d{2}-?\d{5}$/.test(biz.value.trim())) return fail(biz, '사업자등록번호 10자리를 확인해주세요');
+  if (readProfile(me)) { me.bizNo = biz.value.trim(); toast('회원정보를 바꿨어요'); location.hash = '#my'; }
+};
+setupProfilePhoto(me, () => { avatar($('#my-av'), me); avatar($('#profile-av'), me); });
+
+show();

@@ -61,13 +61,13 @@
       <div class="field"><label for="s7">생년월일</label><input class="input" id="s7" type="date" placeholder="" value=""></div>
       <div class="field"><label>성별</label><div class="opts"><label class="opt pick"><input type="radio" name="gender">남성</label><label class="opt pick"><input type="radio" name="gender">여성</label></div></div>
       <div class="field only-guest"><label>알레르기 <em>(선택)</em></label>
-      <div class="opts"><label class="opt pick"><input type="checkbox">달걀</label><label class="opt pick"><input type="checkbox">우유</label><label class="opt pick"><input type="checkbox">밀</label><label class="opt pick"><input type="checkbox">대두</label><label class="opt pick"><input type="checkbox">땅콩</label><label class="opt pick"><input type="checkbox">견과류</label><label class="opt pick"><input type="checkbox">새우</label><label class="opt pick"><input type="checkbox">게</label><label class="opt pick"><input type="checkbox">조개류</label><label class="opt pick"><input type="checkbox">생선</label><label class="opt pick"><input type="checkbox">복숭아</label></div>
+      <div class="opts" id="s-allergy"></div>
       <input class="input" style="margin-top:8px" placeholder="그 밖의 알레르기" aria-label="그 밖의 알레르기"></div>
       <div class="only-owner" hidden>
       <div class="field"><label for="s8">가게 이름</label><input class="input" id="s8" type="text" placeholder="가게 이름" value=""></div>
       <div class="field"><label for="s9">사업자등록번호</label><input class="input" id="s9" type="text" placeholder="000-00-00000" value=""></div>
       </div>
-      <a class="btn pri" href="#login" style="margin-top:8px">회원가입</a>
+      <button type="button" class="btn pri" data-act="signup" style="margin-top:8px">회원가입</button>
     </div>
   </section>
 
@@ -76,145 +76,46 @@
     <div class="home-head">
       <div class="top"><div class="logo"><div class="mark">🍽</div>테이블잇</div></div>
       <div class="search">
-        <a class="search-box" href="#search"><span>🔍</span><span style="color:var(--sub)">가게 이름, 메뉴 검색</span></a>
-        <button type="button" class="filter-btn" data-sheet="filter">필터</button>
+        <div class="search-box"><a href="#search" class="search-link"><span>🔍</span><span id="home-q"></span></a><button type="button" id="home-clear" data-act="clearSearch" aria-label="검색어 지우기" hidden>✕</button></div>
+        <button type="button" class="filter-btn" id="filter-btn" data-act="openFilter">필터<span class="dot"></span></button>
       </div>
     </div>
     <div class="scroll">
-      <!-- 이용 중일 때만 보이는 배너 -->
-      <a class="now" href="#order-more"><span class="now-ic">🍣</span><span class="now-t"><b>스시 하루 이용 중</b>A1 자리 · 2명</span><span class="now-go">추가 주문</span></a>
-      <div class="list-head"><div class="cnt">가게 <b>5</b>곳</div><button type="button" class="sort" data-sheet="sort">추천순 ▾</button></div>
-      <div class="cards">
-        <a class="card" href="#store">
-          <div class="thumb g3">🍣</div>
-          <div class="info">
-            <div class="meta"><span class="tag">일식</span>12:00 ~ 22:00</div>
-            <div class="name">스시 하루</div>
-            <div class="addr">강남구 도산대로 205</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.9</span><span class="w">찜 3,022</span></div><span class="heart on">♥</span></div>
-          </div>
-        </a>
-        <a class="card" href="#store">
-          <div class="thumb g1">🍲</div>
-          <div class="info">
-            <div class="meta"><span class="tag">한식</span>11:00 ~ 22:00</div>
-            <div class="name">정담 한상</div>
-            <div class="addr">강남구 테헤란로 152</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.8</span><span class="w">찜 1,285</span></div><span class="heart on">♥</span></div>
-          </div>
-        </a>
-        <a class="card" href="#store">
-          <div class="thumb g4">🍝</div>
-          <div class="info">
-            <div class="meta"><span class="tag">양식</span>11:00 ~ 23:00</div>
-            <div class="name">트라토리아 루체</div>
-            <div class="addr">강남구 압구정로 340</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.6</span><span class="w">찜 2,310</span></div><span class="heart">♡</span></div>
-          </div>
-        </a>
-        <a class="card" href="#store">
-          <div class="thumb g5">🥟</div>
-          <div class="info">
-            <div class="meta"><span class="tag">중식</span>11:00 ~ 21:00</div>
-            <div class="name">홍운 반점</div>
-            <div class="addr">강남구 논현로 88</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.4</span><span class="w">찜 874</span></div><span class="heart">♡</span></div>
-          </div>
-        </a>
-        <a class="card" href="#store">
-          <div class="thumb g2">🥞</div>
-          <div class="info">
-            <div class="meta"><span class="tag">양식</span>09:00 ~ 17:00</div>
-            <div class="name">브런치 앤 코</div>
-            <div class="addr">강남구 신사동 542</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.3</span><span class="w">찜 960</span></div><span class="heart">♡</span></div>
-          </div>
-        </a>
-      </div>
+      <div id="home-now"></div>
+      <div class="list-head"><div class="cnt">가게 <b id="home-count"></b>곳 <span id="home-filter"></span></div><button type="button" class="sort" id="home-sort" data-act="openSort"></button></div>
+      <div class="cards" id="home-list"></div>
     </div>
   </section>
 
   <!-- 검색 -->
   <section class="screen" data-screen="search">
-    <div class="topbar"><a class="iconbtn" data-back href="#home" aria-label="뒤로">←</a><div class="search-box" style="height:40px"><input placeholder="가게 이름, 메뉴 검색" aria-label="검색"></div><a class="edit" href="#home" style="padding:8px">검색</a></div>
+    <div class="topbar"><a class="iconbtn" data-back href="#home" aria-label="뒤로">←</a><div class="search-box" style="height:40px"><input id="q" placeholder="가게 이름, 메뉴 검색" aria-label="검색" enterkeyhint="search" autocomplete="off"></div><a class="edit" href="#home" data-act="searchNow" style="padding:8px">검색</a></div>
     <div class="scroll stack">
-      <div class="block"><div class="head-row"><h2>이전 검색 기록</h2><button type="button" class="note">전체 삭제</button></div>
-        <a class="set-row" href="#home">오마카세 <span class="note">12.20</span></a><a class="set-row" href="#home">파스타 <span class="note">12.18</span></a><a class="set-row" href="#home">탕수육 <span class="note">12.11</span></a></div>
+      <div class="block"><div class="head-row"><h2>이전 검색 기록</h2><button type="button" class="note" data-act="clearRecent">전체 삭제</button></div><div id="recent"></div></div>
     </div>
   </section>
 
   <!-- 찜 -->
   <section class="screen has-nav" data-screen="wish">
     <div class="topbar"><span class="side"></span><h1>찜</h1><span class="side"></span></div>
-    <div class="scroll" style="padding-top:12px"><div class="cards">
-        <a class="card" href="#store">
-          <div class="thumb g3">🍣</div>
-          <div class="info">
-            <div class="meta"><span class="tag">일식</span>12:00 ~ 22:00</div>
-            <div class="name">스시 하루</div>
-            <div class="addr">강남구 도산대로 205</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.9</span><span class="w">찜 3,022</span></div><span class="heart on">♥</span></div>
-          </div>
-        </a>
-        <a class="card" href="#store">
-          <div class="thumb g1">🍲</div>
-          <div class="info">
-            <div class="meta"><span class="tag">한식</span>11:00 ~ 22:00</div>
-            <div class="name">정담 한상</div>
-            <div class="addr">강남구 테헤란로 152</div>
-            <div class="bottom"><div class="stat"><span class="s"><i>★</i> 4.8</span><span class="w">찜 1,285</span></div><span class="heart on">♥</span></div>
-          </div>
-        </a>
-    </div></div>
+    <div class="scroll" style="padding-top:12px"><div class="cards" id="wish-list"></div></div>
   </section>
 
   <!-- 예약 내역 : 방문 예정 / 방문 이력 -->
   <section class="screen has-nav" data-screen="visits">
     <div class="topbar"><span class="side"></span><h1>예약 내역</h1><span class="side"></span></div>
     <div class="tabs"><a data-tab="upcoming" href="#visits/upcoming">방문 예정</a><a data-tab="past" href="#visits/past">방문 이력</a></div>
-    <div class="scroll stack" data-panel="upcoming">
-      <div class="hist"><div class="hh"><span class="status st-ok">이용 중</span><span class="note">2026.12.23</span></div>
-        <a class="hb" href="#store"><div class="thumb g3">🍣</div><div><div class="hn">스시 하루</div><div class="hd">18:00 · A1 자리 · 2명</div><div class="hd">디너 오마카세 2</div></div></a>
-        <div class="ha"><a class="strong" href="#order-more">추가 주문</a></div></div>
-      <div class="hist"><div class="hh"><span class="status st-up">승인 대기</span><span class="note">2026.12.26</span></div>
-        <a class="hb" href="#store"><div class="thumb g3">🍣</div><div><div class="hn">스시 하루</div><div class="hd">18:00 · A2 자리 · 2명</div><div class="hd">런치 오마카세 2, 우동 1</div></div></a>
-        <div class="ha"><button type="button" data-sheet="cancel">예약 취소</button></div></div>
-    </div>
-    <div class="scroll stack" data-panel="past">
-      <div class="hist"><div class="hh"><span class="status st-done">방문 완료</span><span class="note">2026.12.12</span></div>
-        <a class="hb" href="#store"><div class="thumb g1">🍲</div><div><div class="hn">정담 한상</div><div class="hd">12:00 · A1 자리 · 2명</div><div class="hd">한우 불고기 정식 2</div></div></a>
-        <div class="ha"><a href="#review-write">리뷰 쓰기</a><a href="#reserve">다시 예약</a></div></div>
-      <div class="hist"><div class="hh"><span class="status st-done">방문 완료</span><span class="note">2026.12.03</span></div>
-        <a class="hb" href="#store"><div class="thumb g5">🥟</div><div><div class="hn">홍운 반점</div><div class="hd">19:00 · C1 자리 · 5명</div><div class="hd">짜장면 3, 찹쌀 탕수육 1</div></div></a>
-        <div class="ha"><a href="#review-write">리뷰 쓰기</a><a href="#reserve">다시 예약</a></div></div>
-    </div>
+    <div class="scroll stack" data-panel="upcoming" id="visits-up"></div>
+    <div class="scroll stack" data-panel="past" id="visits-past"></div>
   </section>
 
   <!-- 추가 주문 : 메뉴 / 주문 내역 (이용 중, 후불) -->
   <section class="screen" data-screen="order-more">
-    <div class="topbar"><a class="iconbtn hide-qr" data-back href="#visits" aria-label="뒤로">←</a><span class="side only-qr"></span><h1 data-table-name>스시 하루 · A1</h1><span class="side"></span></div>
+    <div class="topbar"><a class="iconbtn hide-qr" data-back href="#visits" aria-label="뒤로">←</a><span class="side only-qr"></span><h1 data-table-name></h1><span class="side"></span></div>
     <div class="tabs"><a data-tab="menu" href="#order-more/menu">메뉴</a><a data-tab="history" href="#order-more/history">주문 내역</a></div>
-    <div class="scroll" data-panel="menu"><div class="section">
-        <p class="note">추가 주문은 식사 후 가게에서 결제해요.</p>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍣</div><div class="mi"><div class="mn"><span>런치 오마카세</span><span class="mp">55,000원</span></div><div class="md">스시 10피스와 계절 요리</div><div class="md">알레르기: 생선, 새우, 달걀</div><span class="warn">내 알레르기: 새우</span></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍱</div><div class="mi"><div class="mn"><span>디너 오마카세</span><span class="mp">110,000원</span></div><div class="md">스시 14피스, 사시미, 디저트</div><div class="md">알레르기: 생선, 새우, 달걀, 우유</div><span class="warn">내 알레르기: 새우</span></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍚</div><div class="mi"><div class="mn"><span>연어 덮밥</span><span class="mp">17,000원</span></div><div class="md">숙성 연어와 연어알</div><div class="md">알레르기: 생선, 대두</div><span class="picked">1개 담음</span></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍜</div><div class="mi"><div class="mn"><span>우동</span><span class="mp">9,000원</span></div><div class="md">가쓰오 육수 우동</div><div class="md">알레르기: 밀, 대두, 생선</div><span class="picked">1개 담음</span></div></a>
-    </div></div>
-    <div class="cta" data-panel="menu"><a class="btn pri" href="#order-done">26,000원 주문하기</a></div>
-    <div class="scroll stack" data-panel="history">
-      <div class="block"><div class="note">식사 후 낼 금액</div><div class="total">35,000원</div></div>
-      <div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">18:40</span></div>
-        <div class="sum-row"><span>연어 덮밥 1 <span class="status st-up">조리 중</span></span><b>17,000원</b></div>
-        <div class="sum-row"><span>우동 1 <span class="status st-new">접수</span></span><b>9,000원</b></div>
-      </div>
-      <div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">18:20</span></div>
-        <div class="sum-row"><span>우동 1 <span class="status st-done">완료</span></span><b>9,000원</b></div>
-      </div>
-      <div class="block only-reserved"><div class="head-row"><h2>예약 메뉴</h2><span class="note">결제 완료</span></div>
-        <div class="sum-row"><span>디너 오마카세 2</span><b>220,000원</b></div>
-      </div>
-    </div>
+    <div class="scroll" data-panel="menu"><div class="section"><p class="note">추가 주문은 식사 후 가게에서 결제해요.</p><div id="om-list"></div></div></div>
+    <div class="cta" data-panel="menu"><button type="button" class="btn pri" id="om-order" data-act="placeOrder"></button></div>
+    <div class="scroll stack" data-panel="history" id="om-history"></div>
   </section>
 
   <!-- QR 확인 실패 -->
@@ -229,12 +130,7 @@
   <section class="screen" data-screen="order-done">
     <div class="scroll"><div class="done-wrap" style="min-height:100%">
       <div class="done-ic">✓</div><h2>주문이 들어갔어요</h2><p class="note" style="margin-top:6px">식사 후 가게에서 결제해 주세요.</p>
-      <div class="receipt">
-        <div class="sum-row"><span>자리</span><b data-table-name>스시 하루 · A1</b></div>
-        <div class="sum-row"><span>연어 덮밥 1</span><b>17,000원</b></div>
-        <div class="sum-row"><span>우동 1</span><b>9,000원</b></div>
-        <div class="sum-row"><span>이번 주문</span><b>26,000원</b></div>
-      </div>
+      <div class="receipt" id="od-receipt"></div>
       <a class="btn pri" data-replace href="#order-more/history">주문 내역 보기</a><a class="btn hide-qr" href="#home">홈으로</a><a class="btn only-qr" data-replace href="#order-more/menu">더 주문하기</a>
     </div></div>
   </section>
@@ -243,20 +139,20 @@
   <section class="screen" data-screen="review-write">
     <div class="topbar"><a class="iconbtn" data-back href="#visits/past" aria-label="뒤로">←</a><h1>리뷰 쓰기</h1><span class="side"></span></div>
     <div class="scroll stack"><div class="block">
-      <h2 style="text-align:center;margin-top:8px">방문은 어떠셨나요?</h2>
-      <div class="star-input"><button type="button" class="on" aria-label="1점">★</button><button type="button" class="on" aria-label="2점">★</button><button type="button" class="on" aria-label="3점">★</button><button type="button" class="on" aria-label="4점">★</button><button type="button" aria-label="5점">★</button></div>
-      <textarea class="input" placeholder="리뷰 내용을 적어주세요" aria-label="리뷰 내용"></textarea>
+      <h2 id="review-store" style="text-align:center;margin-top:8px"></h2>
+      <div class="star-input" id="review-stars"></div>
+      <textarea class="input" id="review-text" maxlength="1000" placeholder="리뷰 내용을 적어주세요" aria-label="리뷰 내용"></textarea>
     </div></div>
-    <div class="cta"><a class="btn pri" href="#visits/past">등록</a></div>
+    <div class="cta"><button type="button" class="btn pri" data-act="saveReview">등록</button></div>
   </section>
 
   <!-- 마이페이지 -->
   <section class="screen has-nav" data-screen="my">
     <div class="topbar"><span class="side"></span><h1>마이페이지</h1><span class="side"></span></div>
     <div class="scroll stack">
-      <div class="profile"><div class="av">맛</div><div style="flex:1"><div class="pn">맛집탐험가</div><div class="pi">user1234</div></div><button type="button" class="edit" data-sheet="photo">사진 변경</button></div>
+      <div class="profile"><div class="av" id="my-av"></div><div style="flex:1"><div class="pn" id="my-nick"></div><div class="pi" id="my-id"></div></div><button type="button" class="edit" data-act="openPhoto">사진 변경</button></div>
       <div class="menu-list"><a href="#wish">찜 <span>›</span></a><a href="#visits">예약 내역 <span>›</span></a></div>
-      <div class="menu-list"><a href="#profile">회원정보 변경 <span>›</span></a><a href="#allergy">알레르기 정보 <span>새우 ›</span></a><a href="#settings">환경설정 <span>›</span></a></div>
+      <div class="menu-list"><a href="#profile">회원정보 변경 <span>›</span></a><a href="#allergy">알레르기 정보 <span><span id="my-allergy"></span> ›</span></a><a href="#settings">환경설정 <span>›</span></a></div>
       <div class="menu-list"><a class="red" href="#login">로그아웃</a></div>
     </div>
   </section>
@@ -266,149 +162,83 @@
     <div class="topbar"><a class="iconbtn" data-back href="#my" aria-label="뒤로">←</a><h1>알레르기 정보</h1><span class="side"></span></div>
     <div class="scroll stack"><div class="block">
       <h2>해당하는 것을 모두 골라주세요</h2>
-      <div class="opts"><label class="opt pick"><input type="checkbox">달걀</label><label class="opt pick"><input type="checkbox">우유</label><label class="opt pick"><input type="checkbox">밀</label><label class="opt pick"><input type="checkbox">대두</label><label class="opt pick"><input type="checkbox">땅콩</label><label class="opt pick"><input type="checkbox">견과류</label><label class="opt pick"><input type="checkbox" checked>새우</label><label class="opt pick"><input type="checkbox">게</label><label class="opt pick"><input type="checkbox">조개류</label><label class="opt pick"><input type="checkbox">생선</label><label class="opt pick"><input type="checkbox">복숭아</label></div>
-      <input class="input" style="margin-top:12px" placeholder="그 밖의 알레르기" aria-label="그 밖의 알레르기">
+      <div class="opts" id="allergy-list"></div>
+      <input class="input" id="allergy-note" style="margin-top:12px" placeholder="그 밖의 알레르기" aria-label="그 밖의 알레르기">
       <p class="note" style="margin-top:12px">예약하면 가게 사장님이 예약 상세에서 볼 수 있어요.</p>
     </div></div>
-    <div class="cta"><a class="btn pri" href="#my">저장</a></div>
+    <div class="cta"><a class="btn pri" href="#my" data-act="saveAllergy">저장</a></div>
   </section>
 
   <!-- 회원정보 변경 -->
   <section class="screen" data-screen="profile">
     <div class="topbar"><a class="iconbtn" data-back href="#my" aria-label="뒤로">←</a><h1>회원정보 변경</h1><span class="side"></span></div>
     <div class="scroll pad">
-      <div class="photo-edit"><div class="av lg">맛</div><button type="button" data-sheet="photo">프로필 사진 변경</button></div>
-      <div class="field"><label for="p1">닉네임</label><input class="input" id="p1" type="text" placeholder="" value="맛집탐험가"></div>
-      <div class="field"><label for="p2">새 비밀번호</label><input class="input" id="p2" type="password" placeholder="새 비밀번호" value=""></div>
-      <div class="field"><label for="p3">새 비밀번호 확인</label><input class="input" id="p3" type="password" placeholder="한 번 더 입력" value=""></div>
-      <div class="field"><label for="p4">이메일</label><input class="input" id="p4" type="email" placeholder="example@email.com" value=""></div>
-      <div class="field"><label for="p5">전화번호</label><input class="input" id="p5" type="tel" placeholder="010-0000-0000" value=""></div>
+      <div class="photo-edit"><div class="av lg" id="profile-av"></div><button type="button" data-act="openPhoto">프로필 사진 변경</button></div>
+      <div class="field"><label for="p1">닉네임</label><input class="input" id="p1" type="text" placeholder=""></div>
+      <div class="field"><label for="p2">새 비밀번호</label><input class="input" id="p2" type="password" placeholder="바꿀 때만 입력"></div>
+      <div class="field"><label for="p3">새 비밀번호 확인</label><input class="input" id="p3" type="password" placeholder="한 번 더 입력"></div>
+      <div class="field"><label for="p4">이메일</label><input class="input" id="p4" type="email" placeholder=""></div>
+      <div class="field"><label for="p5">전화번호</label><input class="input" id="p5" type="tel" placeholder=""></div>
     </div>
-    <div class="cta"><a class="btn pri" href="#my">저장</a></div>
+    <div class="cta"><button type="button" class="btn pri" data-act="saveProfile">저장</button></div>
   </section>
 
   <!-- 환경설정 -->
   <section class="screen" data-screen="settings">
     <div class="topbar"><a class="iconbtn" data-back href="#my" aria-label="뒤로">←</a><h1>환경설정</h1><span class="side"></span></div>
     <div class="scroll stack"><div class="block">
-      <div class="set-row">예약 알림 <span class="switch on"></span></div><div class="set-row">혜택 알림 <span class="switch"></span></div><div class="set-row">버전 <span class="note">1.0</span></div>
+      <div class="set-row">예약 알림 <button type="button" class="switch on" role="switch" aria-checked="true" aria-label="예약 알림" data-act="toggleSwitch"></button></div><div class="set-row">혜택 알림 <button type="button" class="switch" role="switch" aria-checked="false" aria-label="혜택 알림" data-act="toggleSwitch"></button></div><div class="set-row">버전 <span class="note">1.0</span></div>
     </div></div>
   </section>
 
   <!-- 가게 화면 : 메뉴 / 자리 / 리뷰 -->
   <section class="screen" data-screen="store">
     <div class="scroll">
-      <div class="hero g3"><span class="pic">🍣</span><a class="iconbtn back" data-back href="#home" aria-label="뒤로">←</a></div>
-      <div class="store-info">
-        <div class="t"><div><span class="tag">일식</span><h2 style="margin-top:6px">스시 하루</h2><div class="addr">강남구 도산대로 205</div></div><button type="button" class="heart on" aria-label="찜">♥</button></div>
-        <div class="badges"><div class="badge"><i style="color:var(--star)">★</i>별점 4.9</div><div class="badge"><i style="color:var(--heart)">♥</i>찜 3,022</div></div>
-      </div>
+      <div class="hero-wrap"><div id="st-hero" class="hero"></div><a class="iconbtn back" data-back href="#home" aria-label="뒤로">←</a></div>
+      <div class="store-info" id="st-info"></div>
       <div class="tabs"><a data-tab="menu" href="#store/menu">메뉴</a><a data-tab="seat" href="#store/seat">자리</a><a data-tab="review" href="#store/review">리뷰</a></div>
-      <div class="section" data-panel="menu">
-        <div class="menu-item"><div class="ph">🍣</div><div class="mi"><div class="mn"><span>런치 오마카세</span><span class="mp">55,000원</span></div><div class="md">스시 10피스와 계절 요리</div><div class="md">알레르기: 생선, 새우, 달걀</div></div></div>
-        <div class="menu-item"><div class="ph">🍱</div><div class="mi"><div class="mn"><span>디너 오마카세</span><span class="mp">110,000원</span></div><div class="md">스시 14피스, 사시미, 디저트</div><div class="md">알레르기: 생선, 새우, 달걀, 우유</div></div></div>
-        <div class="menu-item"><div class="ph">🍚</div><div class="mi"><div class="mn"><span>연어 덮밥</span><span class="mp">17,000원</span></div><div class="md">숙성 연어와 연어알</div><div class="md">알레르기: 생선, 대두</div></div></div>
-        <div class="menu-item"><div class="ph">🍜</div><div class="mi"><div class="mn"><span>우동</span><span class="mp">9,000원</span></div><div class="md">가쓰오 육수 우동</div><div class="md">알레르기: 밀, 대두, 생선</div></div></div>
-      </div>
-      <div class="section" data-panel="seat">
-        <p class="note" style="margin-bottom:12px">숫자는 앉을 수 있는 인원이에요.</p>
-        <div class="floor"><div class="tgrid">
-          <div class="tb">2<small>A1</small></div>
-          <div class="tb">2<small>A2</small></div>
-          <div class="tb">1<small>B1</small></div>
-          <div class="tb">2<small>A3</small></div>
-          <div class="tb">2<small>A4</small></div>
-          <div class="tb">1<small>B2</small></div>
-          <div class="tb big">6<small>C1</small></div>
-          <div class="tb">1<small>B3</small></div>
-          <div class="tb">1<small>B4</small></div>
-          <div class="tb big">6<small>C2</small></div>
-          <div class="tb">1<small>B5</small></div>
-        </div><div class="entr">입구</div></div>
-      </div>
-      <div class="section" data-panel="review">
-        <div class="rv-sum"><div class="big">4.9</div><div><span class="stars">★★★★★</span><div class="note">리뷰 3개</div></div></div>
-        <div class="review"><div class="rh"><div class="av">맛</div><div><div class="who">맛잘알</div><div class="when"><span class="stars">★★★★★</span> 2026.12.14</div></div></div><p>재료가 신선하고 직원분들이 친절해요.</p><div class="reply"><b>사장님</b>찾아주셔서 감사합니다!</div></div>
-        <div class="review"><div class="rh"><div class="av">먹</div><div><div class="who">먹방러</div><div class="when"><span class="stars">★★★★★</span> 2026.12.08</div></div></div><p>양이 넉넉하고 맛있어요. 주말에는 예약하고 가세요.</p></div>
-        <div class="review"><div class="rh"><div class="av">지</div><div><div class="who">지우</div><div class="when"><span class="stars">★★★★★</span> 2026.11.29</div></div></div><p>분위기가 조용해서 데이트하기 좋아요.</p></div>
-      </div>
+      <div class="section" data-panel="menu" id="st-menu"></div>
+      <div class="section" data-panel="seat"><p class="note" style="margin-bottom:12px">숫자는 앉을 수 있는 인원이에요.</p><div class="canvas" id="st-seat"></div></div>
+      <div class="section" data-panel="review" id="st-review"></div>
     </div>
-    <div class="cta"><a class="btn pri" href="#reserve">예약</a></div>
+    <div class="cta"><a class="btn pri" href="#reserve" data-act="startBook">예약</a></div>
   </section>
 
   <!-- 예약 1 : 날짜 / 시간 / 인원 / 자리 (한 페이지) -->
   <section class="screen" data-screen="reserve">
     <div class="topbar"><a class="iconbtn" data-back href="#store" aria-label="뒤로">←</a><h1>예약</h1><span class="side"></span></div>
     <div class="scroll stack">
-      <div class="block"><h2>1. 날짜</h2>
-        <div class="cal-head"><button type="button" class="iconbtn" aria-label="이전 달">‹</button>2026년 12월<button type="button" class="iconbtn" aria-label="다음 달">›</button></div>
-        <div class="cal"><i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i><b></b><b></b><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="off">11</span><span class="off">12</span><span class="off">13</span><span class="off">14</span><span class="off">15</span><span class="off">16</span><span class="off">17</span><span class="off">18</span><span class="off">19</span><span class="off">20</span><span class="off">21</span><span class="off">22</span><span>23</span><span>24</span><span>25</span><span class="on">26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-      </div>
-      <div class="block"><h2>2. 시간</h2>
-        <div class="times"><div class="time">12:00</div><div class="time off">13:00</div><div class="time">14:00</div><div class="time">17:00</div><div class="time on">18:00</div><div class="time">19:00</div><div class="time">20:00</div><div class="time">21:00</div></div>
-      </div>
-      <div class="block head-row"><h2>3. 인원</h2><div class="qty" style="margin:0"><button type="button" aria-label="인원 줄이기">−</button><span style="min-width:44px">2명</span><button type="button" aria-label="인원 늘리기">+</button></div></div>
+      <div class="block"><h2>1. 날짜</h2><div data-calendar="reserve"></div></div>
+      <div class="block"><h2>2. 시간</h2><div class="times" id="rs-times"></div></div>
+      <div class="block head-row"><h2>3. 인원</h2><div class="qty" style="margin:0"><button type="button" data-act="bookPeople" data-v="-1" aria-label="인원 줄이기">−</button><span id="rs-people" style="min-width:44px"></span><button type="button" data-act="bookPeople" data-v="1" aria-label="인원 늘리기">+</button></div></div>
       <div class="block"><h2>4. 자리</h2>
-        <div class="legend" style="flex-wrap:wrap"><span class="lg-a">선택 가능</span><span class="lg-s">선택됨</span><span class="lg-x">마감</span></div>
-        <p class="note" style="margin-bottom:12px">흐린 자리는 2명이 앉을 수 없어요.</p>
-        <div class="floor"><div class="tgrid">
-          <div class="tb x">2<small>A1 마감</small></div>
-          <div class="tb s">2<small>A2</small></div>
-          <div class="tb small-cap">1<small>B1</small></div>
-          <div class="tb">2<small>A3</small></div>
-          <div class="tb">2<small>A4</small></div>
-          <div class="tb small-cap">1<small>B2</small></div>
-          <div class="tb big x">6<small>C1 마감</small></div>
-          <div class="tb x">1<small>B3 마감</small></div>
-          <div class="tb small-cap">1<small>B4</small></div>
-          <div class="tb big">6<small>C2</small></div>
-          <div class="tb small-cap">1<small>B5</small></div>
-        </div><div class="entr">입구</div></div>
+        <div class="legend"><span class="lg-a">선택 가능</span><span class="lg-s">선택됨</span><span class="lg-x">마감</span></div>
+        <p class="note" id="rs-note" style="margin-bottom:12px"></p>
+        <div class="canvas" id="rs-board"></div>
       </div>
     </div>
-    <div class="cta"><a class="btn pri" href="#reserve-menu">다음</a></div>
+    <div class="cta"><button type="button" class="btn pri" id="rs-next" data-act="toMenu"></button></div>
   </section>
 
   <!-- 예약 2 : 메뉴 -->
   <section class="screen" data-screen="reserve-menu">
     <div class="topbar"><a class="iconbtn" data-back href="#reserve" aria-label="뒤로">←</a><h1>메뉴 선택 (선택 사항)</h1><span class="side"></span></div>
-    <div class="scroll"><div class="section">
-        <p class="note">메뉴를 고르면 음식값을 미리 결제해요. 고르지 않아도 예약할 수 있어요.</p>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍣</div><div class="mi"><div class="mn"><span>런치 오마카세</span><span class="mp">55,000원</span></div><div class="md">스시 10피스와 계절 요리</div><div class="md">알레르기: 생선, 새우, 달걀</div><span class="warn">내 알레르기: 새우</span> <span class="picked">2개 담음</span></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍱</div><div class="mi"><div class="mn"><span>디너 오마카세</span><span class="mp">110,000원</span></div><div class="md">스시 14피스, 사시미, 디저트</div><div class="md">알레르기: 생선, 새우, 달걀, 우유</div><span class="warn">내 알레르기: 새우</span></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍚</div><div class="mi"><div class="mn"><span>연어 덮밥</span><span class="mp">17,000원</span></div><div class="md">숙성 연어와 연어알</div><div class="md">알레르기: 생선, 대두</div></div></a>
-        <a class="menu-item" href="#menu-option"><div class="ph">🍜</div><div class="mi"><div class="mn"><span>우동</span><span class="mp">9,000원</span></div><div class="md">가쓰오 육수 우동</div><div class="md">알레르기: 밀, 대두, 생선</div><span class="picked">1개 담음</span></div></a>
-    </div></div>
-    <div class="cta"><a class="btn ghost wide" href="#seat-done">메뉴 없이 예약</a><a class="btn pri" href="#pay">119,000원 결제하기</a></div>
+    <div class="scroll"><div class="section"><p class="note">메뉴를 고르면 음식값을 미리 결제해요. 고르지 않아도 예약할 수 있어요.</p><div id="rm-list"></div></div></div>
+    <div class="cta"><button type="button" id="rm-skip" class="btn pri" data-act="bookOnly">메뉴 없이 예약</button><a class="btn pri" id="rm-pay" href="#pay"></a></div>
   </section>
 
   <!-- 메뉴 상세 : 옵션 / 요청 사항 -->
   <section class="screen" data-screen="menu-option">
     <div class="topbar"><a class="iconbtn" data-back href="#reserve-menu" aria-label="뒤로">←</a><h1>메뉴 상세</h1><span class="side"></span></div>
-    <div class="scroll stack">
-      <div class="block"><div class="photo-box g3">🍣</div>
-        <h2 style="font-size:20px;margin:14px 0 4px">런치 오마카세</h2><p class="note">스시 10피스와 계절 요리</p><b style="display:block;margin-top:8px;font-size:18px">55,000원</b></div>
-      <div class="block"><h2>알레르기 정보</h2><p class="note">생선, 새우, 달걀</p><span class="warn">내 알레르기: 새우</span></div>
-      <div class="block"><h2>고추냉이 <span class="need">필수</span></h2>
-        <label class="choice"><input type="radio" name="wasabi">보통</label><label class="choice"><input type="radio" name="wasabi" checked>적게</label><label class="choice"><input type="radio" name="wasabi">빼기</label></div>
-      <div class="block"><h2>추가 선택 <span class="note">여러 개 가능</span></h2>
-        <label class="choice"><input type="checkbox">성게알<span>+8,000원</span></label><label class="choice"><input type="checkbox">연어알<span>+5,000원</span></label></div>
-      <div class="block"><h2>요청 사항</h2><textarea class="input" placeholder="예: 새우는 다른 재료로 바꿔주세요" aria-label="요청 사항"></textarea><p class="note" style="margin-top:6px">가게 사정에 따라 어려울 수 있어요.</p></div>
-      <div class="block head-row"><h2>수량</h2><div class="qty" style="margin:0"><button type="button" aria-label="빼기">−</button><span>2</span><button type="button" aria-label="더하기">+</button></div></div>
-    </div>
-    <div class="cta"><a class="btn pri" data-back href="#reserve-menu">110,000원 담기</a></div>
+    <div class="scroll stack" id="mo-body"></div>
+    <div class="cta"><button type="button" class="btn pri" id="mo-add" data-act="addCart"></button></div>
   </section>
 
   <!-- 자리만 예약 완료 -->
   <section class="screen" data-screen="seat-done">
     <div class="scroll"><div class="done-wrap" style="min-height:100%">
       <div class="done-ic">✓</div><h2>예약을 신청했어요</h2><p class="note" style="margin-top:6px">사장님이 승인하면 예약이 확정돼요.</p>
-      <div class="receipt">
-        <div class="sum-row"><span>가게</span><b>스시 하루</b></div>
-        <div class="sum-row"><span>일시</span><b>12월 26일 (토) 18:00</b></div>
-        <div class="sum-row"><span>자리</span><b>A2 · 2명</b></div>
-        <div class="sum-row"><span>메뉴</span><b>가게에서 주문</b></div>
-      </div>
+      <div class="receipt" id="seat-receipt"></div>
       <a class="btn pri" href="#visits">예약 내역 보기</a><a class="btn" href="#home">홈으로</a>
     </div></div>
   </section>
@@ -417,30 +247,18 @@
   <section class="screen" data-screen="pay">
     <div class="topbar"><a class="iconbtn" data-back href="#reserve-menu" aria-label="뒤로">←</a><h1>결제</h1><span class="side"></span></div>
     <div class="scroll stack">
-      <div class="block"><h2>예약 내용</h2>
-        <div class="sum-row"><span>가게</span><b>스시 하루</b></div>
-        <div class="sum-row"><span>일시</span><b>12월 26일 (토) 18:00</b></div>
-        <div class="sum-row"><span>자리</span><b>A2 · 2명</b></div>
-        <div class="sum-row"><span>런치 오마카세 2</span><b>110,000원</b></div>
-        <div class="sum-row"><span>우동 1</span><b>9,000원</b></div>
-        <div class="sum-row"><span>요청 사항</span><b>고추냉이 적게</b></div>
-      </div>
-      <div class="block"><h2>결제 수단</h2><div class="pay on">신용 · 체크카드</div><div class="pay">간편결제</div><div class="pay">계좌이체</div></div>
-      <div class="block head-row"><h2>총 결제 금액</h2><b style="font-size:20px;color:var(--pri-d)">119,000원</b></div>
+      <div class="block" id="pay-info"></div>
+      <div class="block"><h2>결제 수단</h2><label class="choice"><input type="radio" name="pay" checked>신용 · 체크카드</label><label class="choice"><input type="radio" name="pay">간편결제</label><label class="choice"><input type="radio" name="pay">계좌이체</label></div>
+      <div class="block head-row"><h2>총 결제 금액</h2><b id="pay-total" style="font-size:20px;color:var(--pri-d)"></b></div>
     </div>
-    <div class="cta"><a class="btn pri" href="#pay-done">결제하기</a></div>
+    <div class="cta"><button type="button" class="btn pri" data-act="pay">결제하기</button></div>
   </section>
 
   <!-- 결제 완료 -->
   <section class="screen" data-screen="pay-done">
     <div class="scroll"><div class="done-wrap" style="min-height:100%">
       <div class="done-ic">✓</div><h2>결제가 완료되었어요</h2><p class="note" style="margin-top:6px">사장님이 승인하면 예약이 확정돼요.</p>
-      <div class="receipt">
-        <div class="sum-row"><span>가게</span><b>스시 하루</b></div>
-        <div class="sum-row"><span>일시</span><b>12월 26일 (토) 18:00</b></div>
-        <div class="sum-row"><span>자리</span><b>A2 · 2명</b></div>
-        <div class="sum-row"><span>결제 금액</span><b>119,000원</b></div>
-      </div>
+      <div class="receipt" id="pay-receipt"></div>
       <a class="btn pri" href="#visits">예약 내역 보기</a><a class="btn" href="#home">홈으로</a>
     </div></div>
   </section>
@@ -450,29 +268,28 @@
   </nav>
 
   <div class="dim" id="filter"><div class="sheet" role="dialog" aria-label="필터"><div class="grab"></div><h3>필터</h3>
-    <h4>날짜</h4>
-    <div class="cal-head"><button type="button" class="iconbtn" aria-label="이전 달">‹</button>2026년 12월<button type="button" class="iconbtn" aria-label="다음 달">›</button></div>
-        <div class="cal"><i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i><b></b><b></b><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="off">11</span><span class="off">12</span><span class="off">13</span><span class="off">14</span><span class="off">15</span><span class="off">16</span><span class="off">17</span><span class="off">18</span><span class="off">19</span><span class="off">20</span><span class="off">21</span><span class="off">22</span><span>23</span><span>24</span><span>25</span><span class="on">26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
-    <h4>시간</h4>
-        <div class="times"><div class="time">12:00</div><div class="time">13:00</div><div class="time">14:00</div><div class="time">17:00</div><div class="time on">18:00</div><div class="time">19:00</div><div class="time">20:00</div><div class="time">21:00</div></div>
-    <h4>음식 종류</h4><div class="opts"><button type="button" class="opt">한식</button><button type="button" class="opt">양식</button><button type="button" class="opt on">일식</button><button type="button" class="opt">중식</button></div>
-    <div class="acts"><button type="button" class="btn ghost" data-close>닫기</button><button type="button" class="btn pri" data-close>적용</button></div>
-  </div></div>
-  <div class="dim" id="cancel"><div class="sheet" role="dialog" aria-label="예약을 취소할까요?"><div class="grab"></div><h3>예약을 취소할까요?</h3>
-    <p class="note">스시 하루 · 12월 26일 (토) 18:00 · 2명</p>
-    <div class="acts"><button type="button" class="btn ghost" data-close>닫기</button><a class="btn pri" href="#visits" data-close>예약 취소</a></div>
+    <h4>날짜</h4><div data-calendar="filter"></div>
+    <h4>시간</h4><div class="times" id="filter-times"></div>
+    <h4>음식 종류</h4><div class="opts" id="filter-cats"></div>
+    <div class="acts"><button type="button" class="btn ghost" data-act="resetFilter">초기화</button><button type="button" class="btn pri" data-act="applyFilter">적용</button></div>
   </div></div>
   <div class="dim" id="sort"><div class="sheet" role="dialog" aria-label="정렬"><div class="grab"></div><h3>정렬</h3>
-    <div class="menu-list"><a href="#home" data-close>추천순 <span style="color:var(--pri)">✓</span></a><a href="#home" data-close>별점순</a><a href="#home" data-close>찜순</a></div>
+    <div class="menu-list" id="sort-list"></div>
+  </div></div>
+  <div class="dim" id="cancel"><div class="sheet" role="dialog" aria-label="예약을 취소할까요?"><div class="grab"></div><h3>예약을 취소할까요?</h3>
+    <p class="note" id="cancel-text"></p>
+    <div class="acts"><button type="button" class="btn ghost" data-close>닫기</button><button type="button" class="btn pri" data-act="cancelVisit">예약 취소</button></div>
   </div></div>
   <div class="dim" id="photo"><div class="sheet" role="dialog" aria-label="프로필 사진"><div class="grab"></div><h3>프로필 사진</h3>
-    <div class="photo-edit"><div class="av lg">맛</div></div>
-    <button type="button" class="btn ghost">앨범에서 선택</button>
-    <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-close>저장</button></div>
+    <div class="photo-edit"><div class="av lg" id="photo-preview"></div></div>
+    <label class="btn ghost file">앨범에서 선택<input type="file" accept="image/*" id="photo-file"></label>
+    <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="savePhoto">저장</button></div>
   </div></div>
+  <div class="toast" id="toast" role="status"></div>
 </div>
-<script src="js/api.js"></script>
+<script src="js/data.js"></script>
 <script src="js/app.js"></script>
-<script src="js/qr-entry.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/guest.js"></script>
 </body>
 </html>
