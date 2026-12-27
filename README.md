@@ -9,17 +9,16 @@
 - 나이 - age INT
 - 사장 고객 분류 USE ENUM ('C', 'B')
 
-'''marmaid
+```mermaid
 erDiagram
-    user {
+    USER {
         int id PK "아이디"
         varchar password "비밀번호(해시)"
         varchar name "이름"
         enum gender "F, M"
         int age "나이"
-
     }
-'''
+```
 
 
 3. 가게 데이터
