@@ -28,7 +28,7 @@ CREATE TABLE `user` (
   `password` varchar(255) NOT NULL,
   `name` varchar(20) NOT NULL,
   `gender` enum('F','M') DEFAULT NULL,
-  `old` int(11) DEFAULT NULL,
+  `age` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
