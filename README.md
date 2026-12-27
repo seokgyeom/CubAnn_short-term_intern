@@ -13,18 +13,23 @@
 erDiagram
     USER {
         varchar id PK "아이디"
-        varchar password "비밀번호(해시)
-        varchar name (이름)
+        varchar password "비밀번호(해시)"
+        varchar name "이름"
         enum gender "F, M"
         int age "나이"
-        role ENUM "Customer, Owner"
+        enum role "Customer, Owner"
     }
 ```
-json 형식 
-
-user{
-    id:"
+```json
+{
+    "id":"to day so cold",
+    "password":"12312331213",
+    "name":"박찬혁",
+    "gender": "F",
+    "age": 21,
+    "role": "Customer"
 }
+```
 
 2. 즐겨찾기 기능
 
