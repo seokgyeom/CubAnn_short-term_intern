@@ -39,7 +39,8 @@ erDiagram
 - 위치 정보
 - 사진 
 - 소개 글
-```mermaib
+
+```mermaid
 erDiagram
     store {
         id int PK "아이디"
