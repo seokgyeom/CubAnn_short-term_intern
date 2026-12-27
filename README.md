@@ -2,18 +2,15 @@
 
 - 데이터 정리 
 1. 고객 데이터 
-- 아이디
-- 비밀 번호
-- 성별 
-- 나이
+- 아이디 -> id INT PRIMARY KEY 
+- 비밀 번호 -> VARCHAR(255)
+- 회원번호 -> id_number VARCHAR(40) UNIQUE
+- 이름 - name VARCAHR(30) 
+- 성별 - gender ENUM ('F', 'M')
+- 나이 - old INT
+- 사장 고객 분류 customer ENUM ('C', 'B')
 
 
-2. 사장님 데이터
-- 아이디 
-- 비밀번호
-- 가게 이름 
-- 가게 위치 
-- 가게 종류 
 
 3. 가게 데이터
 - 메뉴
