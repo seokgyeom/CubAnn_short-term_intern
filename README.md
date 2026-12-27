@@ -34,8 +34,19 @@ erDiagram
 2. 즐겨찾기 기능
 
 3. 가게 데이터
+- 가게 고유 id
+- 가게 이름
+- 위치 정보
 - 사진 
-- 글 
+- 소개 글
+```erDiagram
+    store {
+        id int "아이디"
+        name varchar "가게 이름"
+        location varchar "가게 위치"
+        desciption text "소개 글"
+    }
+```
 
 4. 메뉴 데이터
 - 메뉴 명 
