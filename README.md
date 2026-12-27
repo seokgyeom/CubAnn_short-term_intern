@@ -4,11 +4,10 @@
 1. 고객 데이터 
 - 아이디 -> id INT PRIMARY KEY 
 - 비밀 번호 -> VARCHAR(255)
-- 회원번호 -> id_number VARCHAR(40) UNIQUE
 - 이름 - name VARCAHR(30) 
 - 성별 - gender ENUM ('F', 'M')
 - 나이 - old INT
-- 사장 고객 분류 customer ENUM ('C', 'B')
+- 사장 고객 분류 USE ENUM ('C', 'B')
 
 
 
