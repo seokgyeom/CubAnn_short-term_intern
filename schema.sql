@@ -28,7 +28,10 @@ CREATE TABLE `store` (
   `name` varchar(30) NOT NULL,
   `location` varchar(100) DEFAULT NULL,
   `description` text DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `owner_id` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `owner_id` (`owner_id`),
+  CONSTRAINT `1` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 SET character_set_client = @saved_cs_client;
 
@@ -59,4 +62,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-27 18:25:13
+-- Dump completed on 2026-12-27 20:09:31
