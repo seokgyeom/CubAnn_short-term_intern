@@ -6,7 +6,7 @@
 - 비밀 번호 -> VARCHAR(255) (암호화 필요)
 - 이름 - name VARCAHR(30) 
 - 성별 - gender ENUM ('F', 'M')
-- 나이 - old INT
+- 나이 - age INT
 - 사장 고객 분류 USE ENUM ('C', 'B')
 
 '''marmaid
