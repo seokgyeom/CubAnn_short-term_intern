@@ -12,12 +12,12 @@
 ```mermaid
 erDiagram
     USER {
-        varchar id PK "아이디"
-        varchar password "비밀번호(해시)"
-        varchar name "이름"
-        enum gender "F, M"
-        int age "나이"
-        enum role "Customer, Owner"
+        id varchar PK "아이디"
+        password varchar "비밀번호(해시)"
+        name varchar "이름"
+        gender enum "F, M"
+        age int "나이"
+        role enum "Customer, Owner"
     }
 ```
 ```json
@@ -39,10 +39,10 @@ erDiagram
 - 위치 정보
 - 사진 
 - 소개 글
-```mariadb
+```mermaib
 erDiagram
     store {
-        id int "아이디"
+        id int PK "아이디"
         name varchar "가게 이름"
         location varchar "가게 위치"
         desciption text "소개 글"
