@@ -2,31 +2,40 @@
 
 - 데이터 정리 
 1. 고객 데이터 
-- 아이디 -> id INT PRIMARY KEY 
-- 비밀 번호 -> VARCHAR(255) (암호화 필요)
-- 이름 - name VARCAHR(30) 
+- 아이디 -> id VARCHAR(30) PRIMARY KEY 
+- 비밀 번호 -> password VARCHAR(255) (암호화 필요)
+- 이름 -> name VARCHAR(20)
 - 성별 - gender ENUM ('F', 'M')
-- 나이 - age INT
+- 나이 - age INT(11)
 - 사장 고객 분류 USE ENUM ('C', 'B')
 
 ```mermaid
 erDiagram
     USER {
-        int id PK "아이디"
-        varchar password "비밀번호(해시)"
-        varchar name "이름"
+        varchar id PK "아이디"
+        varchar password "비밀번호(해시)
+        varchar name (이름)
         enum gender "F, M"
         int age "나이"
+        role ENUM "Customer, Owner"
     }
 ```
+json 형식 
 
+user{
+    id:"
+}
+
+2. 즐겨찾기 기능
 
 3. 가게 데이터
-- 메뉴
 - 사진 
+- 글 
 
-4. 세트 메뉴 데이터
-- 세트 메뉴
+4. 메뉴 데이터
+- 메뉴 명 
+- 메뉴 가격 
+- 메뉴 사진 
 
 5. 자리 데이터
 - 테이블 정보 

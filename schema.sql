@@ -24,13 +24,13 @@ DROP TABLE IF EXISTS `user`;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8mb4;
 CREATE TABLE `user` (
-  `id` int(11) NOT NULL,
+  `id` varchar(30) NOT NULL,
   `password` varchar(255) NOT NULL,
   `name` varchar(20) NOT NULL,
   `gender` enum('F','M') DEFAULT NULL,
   `age` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`)
+  `role` enum('Customer','Owner') NOT NULL DEFAULT 'Customer',
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 SET character_set_client = @saved_cs_client;
 SET TIME_ZONE=@OLD_TIME_ZONE;
@@ -43,4 +43,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-27 15:50:58
+-- Dump completed on 2026-12-27 17:24:47
