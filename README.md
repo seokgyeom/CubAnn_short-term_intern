@@ -39,7 +39,8 @@ erDiagram
 - 위치 정보
 - 사진 
 - 소개 글
-```erDiagram
+```mariadb
+erDiagram
     store {
         id int "아이디"
         name varchar "가게 이름"
