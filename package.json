@@ -1,0 +1,12 @@
+{
+  "name": "cubann-table-reservation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env server/server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mariadb": "^3.5.6"
+  }
+}
