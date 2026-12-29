@@ -16,11 +16,17 @@
     <div class="topbar"><span class="side"></span><h1>예약 관리</h1><span class="side"></span></div>
     <div class="scroll stack">
       <div class="head-row"><h2 id="bk-store" style="font-size:20px"></h2><span class="note" id="bk-today"></span></div>
-      <div id="bk-new"></div>
       <div class="nums" id="bk-nums"></div>
-      <div class="seg"><a data-tab="wait" href="#bookings/wait">대기</a><a data-tab="ok" href="#bookings/ok">확정</a><a data-tab="done" href="#bookings/done">완료</a></div>
+      <div class="seg"><a data-tab="wait" href="#bookings/wait">신청</a><a data-tab="ok" href="#bookings/ok">확정</a><a data-tab="done" href="#bookings/done">완료</a></div>
       <div data-panel="wait" id="bk-wait"></div><div data-panel="ok" id="bk-ok"></div><div data-panel="done" id="bk-done"></div>
     </div>
+  </section>
+
+  <!-- 추가 주문 : 새 주문 / 조리 중 / 계산 -->
+  <section class="screen has-nav" data-screen="orders">
+    <div class="topbar"><span class="side"></span><h1>추가 주문</h1><span class="side"></span></div>
+    <div class="tabs"><a data-tab="new" href="#orders/new">새 주문 <b id="or-n1"></b></a><a data-tab="cook" href="#orders/cook">조리 중 <b id="or-n2"></b></a><a data-tab="pay" href="#orders/pay">계산 <b id="or-n3"></b></a></div>
+    <div class="scroll stack" data-panel="new" id="or-new"></div><div class="scroll stack" data-panel="cook" id="or-cook"></div><div class="scroll stack" data-panel="pay" id="or-pay"></div>
   </section>
 
   <!-- 예약 상세 -->
@@ -76,7 +82,7 @@
       <div class="block">
         <div class="head-row"><h2 id="se-title"></h2><a class="edit" href="#seats-edit">배치 수정</a></div>
         <div class="chips" id="se-times"></div>
-        <div class="legend"><span class="lg-a">빈자리</span><span class="lg-x">예약됨</span></div>
+        <div class="legend"><span class="lg-a">빈자리</span><span class="lg-x">예약 · 이용 중</span></div>
         <div class="canvas" id="se-board"></div>
       </div>
       <div class="nums" id="se-nums"></div>
@@ -199,7 +205,7 @@
   </section>
 
   <nav class="bnav" aria-label="메뉴">
-    <a href="#bookings"><span class="ic">📅</span>예약</a><a href="#shop"><span class="ic">🏪</span>가게 · 메뉴</a><a href="#seats"><span class="ic">🪑</span>자리</a><a href="#stats"><span class="ic">📊</span>분석</a><a href="#my"><span class="ic">👤</span>마이</a>
+    <a href="#bookings"><span class="ic">📅</span>예약</a><a href="#orders"><span class="ic">🔔</span>주문<b class="nav-n" id="nav-new" hidden></b></a><a href="#shop"><span class="ic">🏪</span>가게</a><a href="#seats"><span class="ic">🪑</span>자리</a><a href="#stats"><span class="ic">📊</span>분석</a><a href="#my"><span class="ic">👤</span>마이</a>
   </nav>
 
   <div class="dim" id="approve"><div class="sheet" role="dialog" aria-label="예약을 승인할까요?"><div class="grab"></div><h3>예약을 승인할까요?</h3>
@@ -207,7 +213,8 @@
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="approve">승인</button></div>
   </div></div>
   <div class="dim" id="reject"><div class="sheet" role="dialog" aria-label="예약을 거절할까요?"><div class="grab"></div><h3>예약을 거절할까요?</h3>
-    <p class="note" id="reject-text" style="margin-bottom:12px"></p>
+    <p class="note" id="reject-text"></p>
+    <p class="refund-note" id="reject-refund"></p>
     <textarea class="input" id="reject-reason" maxlength="200" placeholder="거절 이유" aria-label="거절 이유"></textarea>
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="reject">거절</button></div>
   </div></div>

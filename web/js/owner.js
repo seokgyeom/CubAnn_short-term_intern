@@ -6,11 +6,13 @@ const bookings = [
   { id: 1, guest: '맛집탐험가', phone: '010-0000-0000', date: dayFrom(3), time: '18:00', table: 'A2', people: 2, status: 'waiting', items: [item(0, 2, '고추냉이 적게'), item(3, 1)], allergies: ['새우'], orders: [] },
   { id: 2, guest: '먹방러', phone: '010-0000-0000', date: dayFrom(4), time: '12:00', table: 'C1', people: 5, status: 'waiting', items: [item(0, 5)], allergies: [], orders: [] },
   { id: 3, guest: '맛집탐험가', phone: '010-0000-0000', date: today(), time: '18:00', table: 'A1', people: 2, status: 'seated', items: [item(1, 2)], allergies: ['새우'],
-    orders: [{ time: '18:20', items: [item(3, 1, '', 'done')] }, { time: '18:40', items: [item(2, 1, '', 'cooking'), item(3, 1)] }] },
+    orders: [{ time: '18:20', items: [item(3, 1, '', 'done')] }, { time: '18:35', items: [item(2, 1, '고추냉이 빼기', 'cooking')] }, { time: '18:50', items: [item(3, 1)] }] },
+  // 예약 없이 와서 테이블 QR로 주문한 손님 (예약 관리에는 나오지 않습니다)
+  { id: 6, walkin: true, guest: '예약 없이 온 손님', date: today(), time: '18:00', table: 'A4', status: 'seated', items: [], allergies: [], orders: [{ time: '18:45', items: [item(2, 2), item(3, 1)] }] },
   { id: 4, guest: '혼밥러', phone: '010-0000-0000', date: today(), time: '19:00', table: 'B1', people: 1, status: 'confirmed', items: [item(2, 1)], allergies: ['우유'], orders: [] },
   { id: 5, guest: '맛잘알', phone: '010-0000-0000', date: today(), time: '12:00', table: 'A3', people: 2, status: 'done', items: [item(0, 2)], allergies: [], orders: [] },
 ];
-const STATUS = { waiting: ['승인 대기', 'st-up'], confirmed: ['확정', 'st-ok'], seated: ['이용 중', 'st-ok'], done: ['방문 완료', 'st-done'], rejected: ['거절', 'st-done'] };
+const STATUS = { waiting: ['예약 신청', 'st-up'], confirmed: ['확정', 'st-ok'], seated: ['이용 중', 'st-ok'], done: ['방문 완료', 'st-done'], rejected: ['거절', 'st-done'] };
 let booking = null, replying = null;
 const redraw = () => render[$('.screen.active').dataset.screen]?.();
 const bookingOf = el => bookings.find(b => b.id === Number(el.dataset.id));
@@ -18,15 +20,12 @@ const extraItems = b => b.orders.flatMap(o => o.items);
 
 /* ---------- 예약 관리 ---------- */
 render.bookings = () => {
-  const by = (...s) => bookings.filter(b => s.includes(b.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const by = (...s) => bookings.filter(b => !b.walkin && s.includes(b.status)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   $('#bk-store').textContent = store.name;
   $('#bk-today').textContent = dateLabel(today());
-  $('#bk-nums').innerHTML = [['승인 대기', by('waiting')], ['확정', by('confirmed', 'seated')], ['방문 완료', by('done')]].map(([l, a]) => `<div><b>${a.length}</b><span>${l}</span></div>`).join('');
-  const fresh = bookings.find(b => b.status === 'seated' && extraItems(b).some(i => i.state === 'received'));
-  $('#bk-new').innerHTML = fresh ? `<a class="now" href="#booking" data-act="openBooking" data-id="${fresh.id}"><span class="now-ic">🔔</span><span class="now-t"><b>새 추가 주문 · ${esc(fresh.table)} 자리</b>${esc(itemNames(extraItems(fresh).filter(i => i.state === 'received')))}</span><span class="now-go">확인</span></a>` : '';
+  $('#bk-nums').innerHTML = [['예약 신청', by('waiting')], ['확정', by('confirmed', 'seated')], ['방문 완료', by('done')]].map(([l, a]) => `<div><b>${a.length}</b><span>${l}</span></div>`).join('');
   const card = b => `<div class="hist"><div class="hh"><span class="status ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span><span class="note">${dateLabel(b.date)} ${b.time}</span></div>
     <a href="#booking" style="display:block" data-act="openBooking" data-id="${b.id}"><div class="hn">${esc(b.guest)}</div><div class="hd">${esc(b.table)} 자리 · ${b.people}명</div><div class="hd">${b.items.length ? `${esc(itemNames(b.items))} · ${won(sumOf(b.items))}` : '메뉴는 가게에서 주문'}</div></a>
-    ${extraItems(b).length ? `<div class="extra">추가 주문 ${extraItems(b).reduce((a, i) => a + i.qty, 0)}개 · ${won(sumOf(extraItems(b)))}</div>` : ''}
     ${b.status === 'waiting' ? `<div class="two" style="margin-top:12px"><button type="button" class="btn ghost low" data-act="askReject" data-id="${b.id}">거절</button><button type="button" class="btn pri low" data-act="askApprove" data-id="${b.id}">승인</button></div>` : ''}</div>`;
   const fill = (id, list) => { $(id).innerHTML = list.map(card).join('') || '<div class="empty-state">예약이 없어요</div>'; };
   fill('#bk-wait', by('waiting'));
@@ -34,34 +33,73 @@ render.bookings = () => {
   fill('#bk-done', by('done', 'rejected'));
 };
 act.openBooking = el => { booking = bookingOf(el); };
+const riskyNames = (b, items) => [...new Set(items.filter(i => i.menu.allergens.some(a => b.allergies.includes(a))).map(i => i.name))].join(', ');
 render.booking = () => {
   if (!booking) return 'bookings';
-  const b = booking, risky = [...b.items, ...extraItems(b)].filter(i => i.menu.allergens.some(a => b.allergies.includes(a)));
-  const names = [...new Set(risky.map(i => i.name))].join(', ');
-  const cook = (i, oi, ii) => `<div class="sum-row cook"><span>${esc(i.name)} ${i.qty} <span class="status ${COOK[i.state][1]}">${COOK[i.state][0]}</span></span>
-    ${i.state === 'done' ? `<b>${won(i.sum)}</b>` : `<button type="button" class="opt" data-act="cook" data-id="${oi}" data-v="${ii}">${i.state === 'received' ? '조리 시작' : '조리 완료'}</button>`}</div>`;
+  const b = booking, names = riskyNames(b, [...b.items, ...extraItems(b)]);
   $('#bd-body').innerHTML = `<div class="block"><div class="head-row"><h2>${esc(b.guest)}</h2><span class="status ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>
-      ${row('일시', `${dateLabel(b.date)} ${b.time}`)}${row('자리', `${esc(b.table)} · ${b.people}명`)}${row('전화번호', b.phone)}${b.reason ? row('거절 이유', esc(b.reason)) : ''}</div>
+      ${row('일시', `${dateLabel(b.date)} ${b.time}`)}${row('자리', `${esc(b.table)} · ${b.people}명`)}${row('전화번호', b.phone)}${b.reason ? row('거절 이유', esc(b.reason)) : ''}${b.refund ? row('환불', `${won(b.refund)} 전액 환불`) : ''}</div>
     ${b.allergies.length ? `<div class="block alert"><h2>손님 알레르기</h2><b>${b.allergies.join(', ')}</b><p class="note" style="margin-top:4px">${names ? `${esc(names)}에 들어 있어요.` : '주문한 메뉴에는 들어 있지 않아요.'}</p></div>` : ''}
     <div class="block"><h2>예약 메뉴</h2>${b.items.map(i => `<div class="sum-row"><span>${esc(i.name)} ${i.qty}${i.note ? `<div class="note">요청: ${esc(i.note)}</div>` : ''}</span><b>${won(i.sum)}</b></div>`).join('')}${row('미리 결제', won(sumOf(b.items)))}</div>
-    ${b.orders.map((o, oi) => `<div class="block"><div class="head-row"><h2>추가 주문</h2><span class="note">${o.time}</span></div>${o.items.map((i, ii) => cook(i, oi, ii)).join('')}</div>`).reverse().join('')}
-    ${b.orders.length ? `<div class="block head-row"><h2>${b.status === 'done' ? '식사 후 받은 금액' : '식사 후 받을 금액'}</h2><b style="font-size:20px;color:var(--pri-d)">${won(sumOf(extraItems(b)))}</b></div>` : ''}`;
+    ${b.orders.length ? `<a class="block head-row" href="#orders/${b.status === 'done' ? 'pay' : orderTab(b)}"><h2>추가 주문 ${b.orders.length}건</h2><b>${won(sumOf(extraItems(b)))} ›</b></a>` : ''}`;
   $('#bd-cta').innerHTML = { waiting: `<button type="button" class="btn ghost wide" data-act="askReject" data-id="${b.id}">거절</button><button type="button" class="btn pri" data-act="askApprove" data-id="${b.id}">승인</button>`,
-    confirmed: '<button type="button" class="btn pri" data-act="arrive">손님 도착</button>', seated: `<button type="button" class="btn pri" data-act="finish">${b.orders.length ? '결제 받고 이용 완료' : '이용 완료'}</button>` }[b.status] || '';
+    confirmed: '<button type="button" class="btn pri" data-act="arrive">손님 도착</button>', seated: b.orders.length ? `<a class="btn pri" href="#orders/${orderTab(b)}">추가 주문 보기</a>` : `<button type="button" class="btn pri" data-act="finish" data-id="${b.id}">이용 완료</button>` }[b.status] || '';
   $('#bd-cta').hidden = !$('#bd-cta').innerHTML;
 };
-act.cook = el => { const i = booking.orders[el.dataset.id].items[el.dataset.v]; i.state = i.state === 'received' ? 'cooking' : 'done'; render.booking(); };
 act.arrive = () => {
   if (bookings.some(b => b.status === 'seated' && b.table === booking.table)) return toast(`${booking.table} 자리는 아직 이용 중이에요`);
   booking.status = 'seated'; render.booking(); toast('이용 중으로 바꿨어요');
 };
-act.finish = () => {
-  if (extraItems(booking).some(i => i.state !== 'done')) return toast('아직 조리가 끝나지 않은 메뉴가 있어요');
-  booking.status = 'done'; toast('이용 완료로 바꿨어요'); location.hash = '#bookings/done';
+act.finish = el => {
+  const b = bookingOf(el);
+  if (extraItems(b).some(i => i.state !== 'done')) return toast('아직 조리가 끝나지 않은 메뉴가 있어요');
+  b.status = 'done';
+  toast(b.orders.length ? `${b.table} 자리 계산을 마쳤어요` : '이용 완료로 바꿨어요');
+  if (b.orders.length) render.orders(); else location.hash = '#bookings/done';
 };
+
+/* ---------- 추가 주문: 새 주문 → 조리 중 → 계산 ---------- */
+const isNew = o => o.items.some(i => i.state === 'received');
+const isCooking = o => !isNew(o) && o.items.some(i => i.state === 'cooking');
+const orderTab = b => b.orders.some(isNew) ? 'new' : b.orders.some(isCooking) ? 'cook' : 'pay';
+const openOrders = test => bookings.filter(b => b.status === 'seated').flatMap(b => b.orders.map((o, i) => ({ b, o, i })).filter(x => test(x.o))).sort((x, y) => x.o.time.localeCompare(y.o.time));
+function drawNewCount() {
+  const n = openOrders(isNew).length;
+  $('#nav-new').hidden = !n; $('#nav-new').textContent = n;
+}
+render.orders = () => {
+  const fresh = openOrders(isNew), cooking = openOrders(isCooking);
+  const tables = bookings.filter(b => b.status === 'seated' && b.orders.length);
+  [fresh, cooking, tables].forEach((l, i) => { $('#or-n' + (i + 1)).textContent = l.length || ''; });
+  const head = (b, right) => `<div class="head-row"><h2 class="or-t">${esc(b.table)} <span class="note">${esc(b.guest)}</span></h2>${right}</div>`;
+  const card = ({ b, o, i }) => {
+    const risky = riskyNames(b, o.items);
+    return `<div class="block">${head(b, `<span class="note">${o.time}</span>`)}
+      ${risky ? `<p class="or-warn">알레르기 주의: ${esc(b.allergies.join(', '))} (${esc(risky)})</p>` : ''}
+      ${o.items.map((x, n) => `<div class="sum-row cook"><span>${esc(x.name)} ${x.qty}${x.note ? `<div class="note">요청: ${esc(x.note)}</div>` : ''}</span>${isNew(o) ? `<b>${won(x.sum)}</b>` : x.state === 'done' ? '<span class="status st-done">완료</span>' : `<button type="button" class="opt" data-act="cookDone" data-id="${b.id}" data-v="${i}/${n}">조리 완료</button>`}</div>`).join('')}
+      ${isNew(o) ? `<button type="button" class="btn pri low" style="margin-top:12px" data-act="cookStart" data-id="${b.id}" data-v="${i}">조리 시작</button>` : ''}</div>`;
+  };
+  const bill = b => {
+    const left = extraItems(b).filter(i => i.state !== 'done').length;
+    return `<div class="block">${head(b, `<b class="or-sum">${won(sumOf(extraItems(b)))}</b>`)}
+      ${extraItems(b).map(i => row(`${esc(i.name)} ${i.qty}`, won(i.sum))).join('')}
+      <button type="button" class="btn pri low" style="margin-top:12px" data-act="finish" data-id="${b.id}" ${left ? 'disabled' : ''}>${left ? '조리가 끝나면 계산할 수 있어요' : '결제 받고 이용 완료'}</button></div>`;
+  };
+  const fill = (id, list, draw, none) => { $(id).innerHTML = list.map(draw).join('') || `<div class="empty-state">${none}</div>`; };
+  fill('#or-new', fresh, card, '새 주문이 없어요');
+  fill('#or-cook', cooking, card, '조리 중인 주문이 없어요');
+  fill('#or-pay', tables, bill, '계산할 자리가 없어요');
+  drawNewCount();
+};
+act.cookStart = el => { bookingOf(el).orders[el.dataset.v].items.forEach(i => { i.state = 'cooking'; }); render.orders(); toast('조리를 시작했어요'); };
+act.cookDone = el => { const [o, n] = el.dataset.v.split('/'); bookingOf(el).orders[o].items[n].state = 'done'; render.orders(); };
+
 const bookingLine = b => `${b.guest} · ${dateLabel(b.date)} ${b.time} · ${b.table} · ${b.people}명`;
 act.askApprove = el => { booking = bookingOf(el); $('#approve-text').textContent = bookingLine(booking); openSheet('approve'); };
-act.askReject = el => { booking = bookingOf(el); $('#reject-text').textContent = bookingLine(booking); $('#reject-reason').value = ''; openSheet('reject'); };
+act.askReject = el => { booking = bookingOf(el); $('#reject-text').textContent = bookingLine(booking); $('#reject-reason').value = '';
+  const paid = sumOf(booking.items);
+  $('#reject-refund').textContent = paid ? `미리 결제한 ${won(paid)}은 손님에게 자동으로 전액 환불돼요.` : '미리 결제한 금액이 없어 환불할 금액도 없어요.';
+  openSheet('reject'); };
 const afterAnswer = tab => { closeSheets(); if (location.hash === '#bookings/' + tab) render.bookings(); else location.hash = '#bookings/' + tab; };
 act.approve = () => {
   const b = booking;
@@ -71,7 +109,9 @@ act.approve = () => {
 act.reject = () => {
   const reason = $('#reject-reason').value.trim();
   if (!reason) return fail($('#reject-reason'), '거절 이유를 적어주세요');
-  Object.assign(booking, { status: 'rejected', reason }); toast('예약을 거절했어요'); afterAnswer('wait');
+  // 서버를 연결하면 여기에서 결제 취소(전액 환불)를 요청하세요.
+  const refund = sumOf(booking.items);
+  Object.assign(booking, { status: 'rejected', reason, refund }); toast(refund ? `거절하고 ${won(refund)}을 환불했어요` : '예약을 거절했어요'); afterAnswer('wait');
 };
 
 /* ---------- 가게와 메뉴 ---------- */
@@ -160,7 +200,10 @@ render.seats = () => {
   if (!times.includes(seatTime)) seatTime = times.includes('18:00') ? '18:00' : times[0];
   $('#se-title').textContent = `${dateLabel(today())} ${seatTime}`;
   $('#se-times').innerHTML = times.map(t => `<button type="button" class="chip ${t === seatTime ? 'on' : ''}" data-act="seatTime" data-id="${t}">${t}</button>`).join('');
-  $('#se-board').innerHTML = boardHtml(store.tables, t => bookings.some(b => b.table === t.name && b.date === today() && b.time === seatTime && ['confirmed', 'seated'].includes(b.status)) ? { cls: 'x', note: '예약' } : {});
+  $('#se-board').innerHTML = boardHtml(store.tables, t => {
+    const b = bookings.find(x => x.table === t.name && x.date === today() && x.time === seatTime && ['confirmed', 'seated'].includes(x.status));
+    return b ? { cls: 'x', note: b.status === 'seated' ? '이용 중' : '예약' } : {};
+  });
   const caps = [...new Set(store.tables.map(t => t.cap))].sort((a, b) => a - b);
   $('#se-nums').innerHTML = caps.map(c => `<div><b>${store.tables.filter(t => t.cap === c).length}</b><span>${c}인석</span></div>`).join('');
 };
@@ -300,4 +343,5 @@ act.saveProfile = () => {
 };
 setupProfilePhoto(me, () => { avatar($('#my-av'), me); avatar($('#profile-av'), me); });
 
+drawNewCount();
 show();
