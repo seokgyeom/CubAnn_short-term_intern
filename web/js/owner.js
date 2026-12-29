@@ -33,13 +33,13 @@ render.bookings = () => {
   fill('#bk-done', by('done', 'rejected'));
 };
 act.openBooking = el => { booking = bookingOf(el); };
-const riskyNames = (b, items) => [...new Set(items.filter(i => i.menu.allergens.some(a => b.allergies.includes(a))).map(i => i.name))].join(', ');
+const riskyNames = (b, items) => [...new Set(items.filter(i => allergyHits(i.menu, b.allergies).length).map(i => i.name))].join(', ');
 render.booking = () => {
   if (!booking) return 'bookings';
   const b = booking, names = riskyNames(b, [...b.items, ...extraItems(b)]);
   $('#bd-body').innerHTML = `<div class="block"><div class="head-row"><h2>${esc(b.guest)}</h2><span class="status ${STATUS[b.status][1]}">${STATUS[b.status][0]}</span></div>
       ${row('일시', `${dateLabel(b.date)} ${b.time}`)}${row('자리', `${esc(b.table)} · ${b.people}명`)}${row('전화번호', b.phone)}${b.reason ? row('거절 이유', esc(b.reason)) : ''}${b.refund ? row('환불', `${won(b.refund)} 전액 환불`) : ''}</div>
-    ${b.allergies.length ? `<div class="block alert"><h2>손님 알레르기</h2><b>${b.allergies.join(', ')}</b><p class="note" style="margin-top:4px">${names ? `${esc(names)}에 들어 있어요.` : '주문한 메뉴에는 들어 있지 않아요.'}</p></div>` : ''}
+    ${b.allergies.length ? `<div class="block alert"><h2>손님 알레르기</h2><b>${esc(b.allergies.join(', '))}</b><p class="note" style="margin-top:4px">${names ? `${esc(names)}에 들어 있어요.` : '주문한 메뉴에는 들어 있지 않아요.'}</p></div>` : ''}
     <div class="block"><h2>예약 메뉴</h2>${b.items.map(i => `<div class="sum-row"><span>${esc(i.name)} ${i.qty}${i.note ? `<div class="note">요청: ${esc(i.note)}</div>` : ''}</span><b>${won(i.sum)}</b></div>`).join('')}${row('미리 결제', won(sumOf(b.items)))}</div>
     ${b.orders.length ? `<a class="block head-row" href="#orders/${b.status === 'done' ? 'pay' : orderTab(b)}"><h2>추가 주문 ${b.orders.length}건</h2><b>${won(sumOf(extraItems(b)))} ›</b></a>` : ''}`;
   $('#bd-cta').innerHTML = { waiting: `<button type="button" class="btn ghost wide" data-act="askReject" data-id="${b.id}">거절</button><button type="button" class="btn pri" data-act="askApprove" data-id="${b.id}">승인</button>`,
@@ -119,7 +119,7 @@ render.shop = () => {
   $('#sh-info').innerHTML = `${picture('photo-box', store)}<div class="head-row" style="margin-top:14px"><h2>${esc(store.name)}</h2><a class="edit" href="#shop-edit">가게 정보 수정</a></div>
     ${row('음식 종류', store.cat)}${row('위치', esc(store.addr))}${row('영업시간', `${store.open} ~ ${store.close}`)}`;
   $('#sh-count').textContent = `메뉴 ${store.menus.length}개`;
-  $('#sh-menus').innerHTML = store.menus.map(m => `<div class="menu-item">${picture('ph', m)}<div class="mi"><div class="mn"><span>${esc(m.name)}</span><span class="mp">${won(m.price)}</span></div><div class="md">${esc(m.desc)}</div><div class="md">알레르기: ${m.allergens.join(', ') || '없음'}</div><a class="edit" href="#menu-edit" data-act="editMenu" data-id="${m.id}">수정</a></div></div>`).join('');
+  $('#sh-menus').innerHTML = store.menus.map(m => `<div class="menu-item">${picture('ph', m)}<div class="mi"><div class="mn"><span>${esc(m.name)}</span><span class="mp">${won(m.price)}</span></div><div class="md">${esc(m.desc)}</div><div class="md">알레르기: ${esc(m.allergens.join(', ')) || '없음'}</div><a class="edit" href="#menu-edit" data-act="editMenu" data-id="${m.id}">수정</a></div></div>`).join('');
 };
 let shopPhoto = '';
 const drawShopPhoto = () => { $('#sf-photo').innerHTML = picture('photo-box', { ...store, photo: shopPhoto }); };
@@ -157,6 +157,7 @@ render['menu-edit'] = () => {
   $('#mf-save').textContent = menuTarget ? '저장' : '추가';
   $('#m4').value = menuDraft.name; $('#m5').value = menuDraft.price; $('#m6').value = menuDraft.desc;
   $('#mf-allergy').innerHTML = allergyHtml(menuDraft.allergens, 'menu-allergy');
+  $('#mf-extra').value = menuDraft.allergens.filter(a => !ALLERGENS.includes(a)).join(', ');
   drawMenuPhoto(); drawGroups();
 };
 $('#mf-file').addEventListener('change', e => readPhoto(e.target, url => { menuDraft.photo = url; drawMenuPhoto(); }));
@@ -164,7 +165,7 @@ act.saveMenu = () => {
   const price = Number($('#m5').value);
   if (!$('#m4').value.trim()) return fail($('#m4'), '메뉴 이름을 입력해주세요');
   if (!Number.isInteger(price) || price <= 0) return fail($('#m5'), '가격을 숫자로 입력해주세요');
-  Object.assign(menuDraft, { name: $('#m4').value.trim(), price, desc: $('#m6').value.trim(), allergens: checkedValues('menu-allergy') });
+  Object.assign(menuDraft, { name: $('#m4').value.trim(), price, desc: $('#m6').value.trim(), allergens: [...new Set([...checkedValues('menu-allergy'), ...splitNames($('#mf-extra').value)])] });
   if (menuTarget) Object.assign(menuTarget, menuDraft); else store.menus.push({ id: newId(), ...menuDraft });
   toast(menuTarget ? '메뉴를 수정했어요' : '메뉴를 추가했어요'); menuDraft = null; location.hash = '#shop';
 };

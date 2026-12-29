@@ -77,7 +77,13 @@ const stars = n => `<span class="stars" aria-label="별점 ${n}점">${'★'.repe
 const row = (k, v) => `<div class="sum-row"><span>${k}</span><b>${v}</b></div>`;
 const picture = (cls, item) => item.photo ? `<div class="${cls} has-photo" style="background-image:url('${item.photo}')"></div>` : `<div class="${cls} ${item.color || ''}">${esc(item.emoji)}</div>`;
 const avatar = (el, me) => { el.textContent = me.photo ? '' : me.nick[0]; el.style.backgroundImage = me.photo ? `url('${me.photo}')` : ''; };
-const allergyHtml = (picked, name) => ALLERGENS.map(a => `<label class="opt pick"><input type="checkbox" name="${name}" value="${a}" ${picked.includes(a) ? 'checked' : ''}>${a}</label>`).join('');
+const allergyHtml = (picked, name) => ALLERGEN_GROUPS.map(([title, list]) => `<h3 class="opts-h">${title}</h3>` + list.map(a => `<label class="opt pick"><input type="checkbox" name="${name}" value="${a}" ${picked.includes(a) ? 'checked' : ''}>${a}</label>`).join('')).join('');
+/* 직접 입력한 재료: '연어, 키위' → ['연어', '키위'] */
+const splitNames = text => [...new Set(text.split(/[,，\n]/).map(s => s.trim()).filter(Boolean))];
+/* 메뉴의 알레르기 중 손님에게 해당하는 것. 조개류와 굴·전복·홍합은 서로 해당하는 것으로 보고, 직접 입력한 재료는 일부만 같아도 알립니다. */
+const sameAllergen = (a, b) => a === b || (a === '조개류' && SHELLFISH.includes(b)) || (b === '조개류' && SHELLFISH.includes(a))
+  || (!ALLERGENS.includes(a) && !ALLERGENS.includes(b) && (a.includes(b) || b.includes(a)));
+const allergyHits = (menuItem, mine) => menuItem.allergens.filter(a => mine.some(b => sameAllergen(a, b)));
 const checkedValues = name => $$(`input[name="${name}"]:checked`).map(i => i.value);
 const average = store => store.reviews.length ? (store.reviews.reduce((a, r) => a + r.stars, 0) / store.reviews.length).toFixed(1) : '-';
 const itemNames = items => items.map(i => `${i.name} ${i.qty}`).join(', ');

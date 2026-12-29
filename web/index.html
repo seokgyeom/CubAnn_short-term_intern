@@ -64,7 +64,7 @@
       <div class="field"><label>성별</label><div class="opts"><label class="opt pick"><input type="radio" name="gender">남성</label><label class="opt pick"><input type="radio" name="gender">여성</label></div></div>
       <div class="field only-guest"><label>알레르기 <em>(선택)</em></label>
       <div class="opts" id="s-allergy"></div>
-      <input class="input" style="margin-top:8px" placeholder="그 밖의 알레르기" aria-label="그 밖의 알레르기"></div>
+      <input class="input" id="s-allergy-note" style="margin-top:12px" placeholder="목록에 없는 것 (예: 연어, 키위)" aria-label="목록에 없는 알레르기"></div>
       <div class="only-owner" hidden>
       <div class="field"><label for="s8">가게 이름</label><input class="input" id="s8" type="text" placeholder="가게 이름" value=""></div>
       <div class="field"><label for="s9">사업자등록번호</label><input class="input" id="s9" type="text" placeholder="000-00-00000" value=""></div>
@@ -176,8 +176,9 @@
     <div class="topbar"><a class="iconbtn" data-back href="#my" aria-label="뒤로">←</a><h1>알레르기 정보</h1><span class="side"></span></div>
     <div class="scroll stack"><div class="block">
       <h2>해당하는 것을 모두 골라주세요</h2>
+      <p class="note">식품의약품안전처 알레르기 표시대상이에요.</p>
       <div class="opts" id="allergy-list"></div>
-      <input class="input" id="allergy-note" style="margin-top:12px" placeholder="그 밖의 알레르기" aria-label="그 밖의 알레르기">
+      <input class="input" id="allergy-note" style="margin-top:12px" placeholder="목록에 없는 것 (예: 연어, 키위)" aria-label="목록에 없는 알레르기">
       <p class="note" style="margin-top:12px">예약하면 가게 사장님이 예약 상세에서 볼 수 있어요.</p>
     </div></div>
     <div class="cta"><a class="btn pri" href="#my" data-act="saveAllergy">저장</a></div>

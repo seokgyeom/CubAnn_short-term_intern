@@ -159,9 +159,9 @@ render.wish = () => {
 };
 
 /* ---------- 가게 ---------- */
-const myAllergy = m => m.allergens.filter(a => me.allergies.includes(a));
-const warnHtml = m => myAllergy(m).length ? `<span class="warn">내 알레르기: ${myAllergy(m).join(', ')}</span>` : '';
-const menuInner = m => `${picture('ph', m)}<div class="mi"><div class="mn"><span>${esc(m.name)}</span><span class="mp">${won(m.price)}</span></div><div class="md">${esc(m.desc)}</div><div class="md">알레르기: ${m.allergens.join(', ') || '없음'}</div>${warnHtml(m)}</div>`;
+const myAllergy = m => allergyHits(m, [...me.allergies, ...splitNames(me.allergyNote)]);
+const warnHtml = m => myAllergy(m).length ? `<span class="warn">내 알레르기: ${esc(myAllergy(m).join(', '))}</span>` : '';
+const menuInner = m => `${picture('ph', m)}<div class="mi"><div class="mn"><span>${esc(m.name)}</span><span class="mp">${won(m.price)}</span></div><div class="md">${esc(m.desc)}</div><div class="md">알레르기: ${esc(m.allergens.join(', ')) || '없음'}</div>${warnHtml(m)}</div>`;
 render.store = () => {
   $('#st-hero').innerHTML = picture('pic', store);
   $('#st-hero').className = 'hero ' + store.color;
@@ -176,7 +176,7 @@ render.store = () => {
 act.menuInfo = el => {
   const m = store.menus.find(x => x.id === Number(el.dataset.id));
   $('#mi-body').innerHTML = `${picture('photo-box g8', m)}<h3 style="margin:14px 0 4px">${esc(m.name)}</h3><p class="note">${esc(m.desc)}</p><b style="display:block;margin-top:8px;font-size:18px">${won(m.price)}</b>
-    <h4>알레르기 정보</h4><p>${m.allergens.join(', ') || '없음'}</p>${warnHtml(m)}
+    <h4>알레르기 정보</h4><p>${esc(m.allergens.join(', ')) || '없음'}</p>${warnHtml(m)}
     ${m.groups.length ? `<h4>고를 수 있는 옵션</h4>${m.groups.map(g => `<p><b>${esc(g.name)}</b> <span class="note">${g.options.map(o => esc(o.name) + (o.price ? ` +${won(o.price)}` : '')).join(', ')}</span></p>`).join('')}` : ''}`;
   openSheet('menu-info');
 };
@@ -267,7 +267,7 @@ render['menu-option'] = () => {
   if (!option) return 'home';
   const m = option.menu;
   $('#mo-body').innerHTML = `<div class="block">${picture('photo-box g8', m)}<h2 style="font-size:20px;margin:14px 0 4px">${esc(m.name)}</h2><p class="note">${esc(m.desc)}</p><b style="display:block;margin-top:8px;font-size:18px">${won(m.price)}</b></div>
-    <div class="block"><h2>알레르기 정보</h2><p class="note">${m.allergens.join(', ') || '없음'}</p>${warnHtml(m)}</div>
+    <div class="block"><h2>알레르기 정보</h2><p class="note">${esc(m.allergens.join(', ')) || '없음'}</p>${warnHtml(m)}</div>
     ${m.groups.map((g, gi) => `<div class="block"><h2>${esc(g.name)} ${g.required ? '<span class="need">필수</span>' : ''}${g.multiple ? '<span class="note">여러 개 가능</span>' : ''}</h2>
       ${g.options.map((o, oi) => `<label class="choice"><input type="${g.multiple ? 'checkbox' : 'radio'}" name="mo-${gi}" value="${oi}" ${g.required && !g.multiple && oi === 0 ? 'checked' : ''}>${esc(o.name)}${o.price ? `<span>+${won(o.price)}</span>` : ''}</label>`).join('')}</div>`).join('')}
     <div class="block"><h2>요청 사항</h2><textarea class="input" id="mo-note" maxlength="200" placeholder="예: 새우는 다른 재료로 바꿔주세요" aria-label="요청 사항"></textarea><p class="note" style="margin-top:6px">가게 사정에 따라 어려울 수 있어요.</p></div>
@@ -494,6 +494,7 @@ act.signup = () => {
   if (owner && !f(8).value.trim()) return fail(f(8), '가게 이름을 입력해주세요');
   if (owner && !/^\d{3}-?\d{2}-?\d{5}$/.test(f(9).value.trim())) return fail(f(9), '사업자등록번호 10자리를 확인해주세요');
   if (!phoneOk) return fail(f(6), '전화번호 인증을 해주세요');
+  if (!owner) { me.allergies = checkedValues('s-allergy'); me.allergyNote = $('#s-allergy-note').value.trim(); }
   toast('입력한 내용을 확인했어요');
   location.hash = '#login';
 };
@@ -512,7 +513,7 @@ else {
     dining = visits.find(v => v.status === 'seated' && v.store === found.store && v.table === found.table.name);
     if (!dining) {                 // 예약 없이 온 손님
       dining = { store: found.store, table: found.table.name, items: [], orders: [] };
-      me.allergies = [];
+      me.allergies = []; me.allergyNote = '';
     }
     if (!location.hash || location.hash === '#qr-error') location.replace('#order-more'); else show();
   }

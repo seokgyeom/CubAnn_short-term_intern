@@ -69,7 +69,10 @@
       <div class="field"><label for="m4">메뉴 이름</label><input class="input" id="m4" type="text" placeholder=""></div>
       <div class="field"><label for="m5">가격 (원)</label><input class="input" id="m5" type="number" placeholder=""></div>
       <div class="field"><label for="m6">설명</label><textarea class="input" id="m6" maxlength="200"></textarea></div>
-      <div class="field"><label>알레르기 정보</label><div class="opts" id="mf-allergy"></div></div>
+      <div class="field"><label>알레르기 정보</label>
+        <p class="note">메뉴에 들어가는 것을 모두 골라주세요. 식품의약품안전처 알레르기 표시대상이에요.</p>
+        <div class="opts" id="mf-allergy"></div>
+        <input class="input" id="mf-extra" style="margin-top:12px" placeholder="목록에 없는 재료 (예: 연어, 키위)" aria-label="목록에 없는 재료"></div>
       <div class="field"><label>옵션</label><div id="mf-groups"></div><button type="button" class="btn ghost low" data-act="addGroup">옵션 추가</button></div>
     </div>
     <div class="cta"><button type="button" class="btn ghost wide red" id="mf-delete" data-sheet="menu-del">삭제</button><button type="button" class="btn pri" id="mf-save" data-act="saveMenu">저장</button></div>
