@@ -16,11 +16,17 @@
     <div class="topbar"><span class="side"></span><h1>예약 관리</h1><span class="side"></span></div>
     <div class="scroll stack">
       <div class="head-row"><h2 id="bk-store" style="font-size:20px"></h2><span class="note" id="bk-today"></span></div>
-      <div id="bk-new"></div>
       <div class="nums" id="bk-nums"></div>
-      <div class="seg"><a data-tab="wait" href="#bookings/wait">대기</a><a data-tab="ok" href="#bookings/ok">확정</a><a data-tab="done" href="#bookings/done">완료</a></div>
+      <div class="seg"><a data-tab="wait" href="#bookings/wait">신청</a><a data-tab="ok" href="#bookings/ok">확정</a><a data-tab="done" href="#bookings/done">완료</a></div>
       <div data-panel="wait" id="bk-wait"></div><div data-panel="ok" id="bk-ok"></div><div data-panel="done" id="bk-done"></div>
     </div>
+  </section>
+
+  <!-- 추가 주문 : 새 주문 / 조리 중 / 계산 -->
+  <section class="screen has-nav" data-screen="orders">
+    <div class="topbar"><span class="side"></span><h1>추가 주문</h1><span class="side"></span></div>
+    <div class="tabs"><a data-tab="new" href="#orders/new">새 주문 <b id="or-n1"></b></a><a data-tab="cook" href="#orders/cook">조리 중 <b id="or-n2"></b></a><a data-tab="pay" href="#orders/pay">계산 <b id="or-n3"></b></a></div>
+    <div class="scroll stack" data-panel="new" id="or-new"></div><div class="scroll stack" data-panel="cook" id="or-cook"></div><div class="scroll stack" data-panel="pay" id="or-pay"></div>
   </section>
 
   <!-- 예약 상세 -->
@@ -51,6 +57,12 @@
       <div class="field"><label for="g3">여는 시간</label><input class="input" id="g3" type="time" placeholder=""></div>
       <div class="field"><label for="g4">닫는 시간</label><input class="input" id="g4" type="time" placeholder=""></div>
       </div>
+      <h2 class="cart-h">예약 취소 수수료</h2>
+      <div class="field"><label>가게 종류</label><div class="opts"><label class="opt pick"><input type="radio" name="limit" value="20">일반 (최대 20%)</label><label class="opt pick"><input type="radio" name="limit" value="40">예약 기반 (최대 40%)</label></div></div>
+      <div class="two">
+      <div class="field"><label for="g5">자리 (1인, 원)</label><input class="input" id="g5" type="number" min="0" max="5000" step="500"></div>
+      <div class="field"><label for="g6">음식 (%)</label><input class="input" id="g6" type="number" min="0" max="40"></div>
+      </div>
     </div>
     <div class="cta"><button type="button" class="btn pri" data-act="saveShop">저장</button></div>
   </section>
@@ -63,7 +75,9 @@
       <div class="field"><label for="m4">메뉴 이름</label><input class="input" id="m4" type="text" placeholder=""></div>
       <div class="field"><label for="m5">가격 (원)</label><input class="input" id="m5" type="number" placeholder=""></div>
       <div class="field"><label for="m6">설명</label><textarea class="input" id="m6" maxlength="200"></textarea></div>
-      <div class="field"><label>알레르기 정보</label><div class="opts" id="mf-allergy"></div></div>
+      <div class="field"><label>알레르기 정보</label>
+        <div id="mf-allergy"></div>
+        <input class="input" id="mf-extra" style="margin-top:12px" placeholder="기타 재료 (예: 연어, 키위)" aria-label="목록에 없는 재료"></div>
       <div class="field"><label>옵션</label><div id="mf-groups"></div><button type="button" class="btn ghost low" data-act="addGroup">옵션 추가</button></div>
     </div>
     <div class="cta"><button type="button" class="btn ghost wide red" id="mf-delete" data-sheet="menu-del">삭제</button><button type="button" class="btn pri" id="mf-save" data-act="saveMenu">저장</button></div>
@@ -76,7 +90,7 @@
       <div class="block">
         <div class="head-row"><h2 id="se-title"></h2><a class="edit" href="#seats-edit">배치 수정</a></div>
         <div class="chips" id="se-times"></div>
-        <div class="legend"><span class="lg-a">빈자리</span><span class="lg-x">예약됨</span></div>
+        <div class="legend"><span class="lg-a">빈자리</span><span class="lg-x">예약 · 이용 중</span></div>
         <div class="canvas" id="se-board"></div>
       </div>
       <div class="nums" id="se-nums"></div>
@@ -87,8 +101,8 @@
   <section class="screen" data-screen="qr">
     <div class="topbar"><a class="iconbtn" data-back href="#seats" aria-label="뒤로">←</a><h1>테이블 QR 코드</h1><span class="side"></span></div>
     <div class="scroll stack">
-      <p class="note no-print" style="margin-bottom:12px">인쇄해서 각 테이블에 붙여주세요. QR을 누르면 손님 화면을 미리 볼 수 있어요.</p>
-      <p class="block alert note no-print" id="qr-local" hidden>지금은 내 컴퓨터에서만 열리는 주소예요. 이 QR은 휴대폰에서 열리지 않으니, 사이트를 인터넷에 올린 뒤 인쇄하세요.</p>
+      <p class="note no-print" style="margin-bottom:12px">인쇄 후 테이블에 부착 · QR 누르면 손님 화면 미리보기</p>
+      <p class="block alert note no-print" id="qr-local" hidden>내 컴퓨터 전용 주소 · 휴대폰 접속 불가 · 사이트 공개 후 인쇄</p>
       <div class="qr-list" id="qr-list"></div>
     </div>
     <div class="cta"><button type="button" class="btn pri" data-act="printQr">인쇄</button></div>
@@ -100,9 +114,9 @@
     <div class="scroll stack">
       <div class="block"><div class="head-row"><h2>가게 배치</h2><button type="button" class="edit" data-act="addSeat">+ 자리 추가</button></div>
         <div class="canvas editing" id="ed-board"></div>
-        <p class="note" style="margin-top:10px">자리를 끌어서 옮기고, 모서리를 당겨 크기를 바꿔요.</p>
+        <p class="note" style="margin-top:10px">끌기: 이동 · 모서리: 크기 조절</p>
       </div>
-      <p class="block note" id="ed-empty">바꿀 자리를 눌러주세요.</p>
+      <p class="block note" id="ed-empty">자리 선택</p>
       <div class="block" id="ed-form"><div class="head-row"><h2>선택한 자리</h2><button type="button" class="edit red" data-act="removeSeat">삭제</button></div>
       <div class="field"><label for="t1">자리 이름</label><input maxlength="6" class="input" id="t1" type="text" placeholder=""></div>
         <div class="set-row">인원 <div class="qty" style="margin:0"><button type="button" data-act="seatCap" data-v="-1" aria-label="인원 줄이기">−</button><span id="ed-cap" style="min-width:44px"></span><button type="button" data-act="seatCap" data-v="1" aria-label="인원 늘리기">+</button></div></div>
@@ -139,7 +153,6 @@
     </div>
     <div class="scroll stack" data-panel="reviews"><div class="block" id="rv-list"></div></div>
     <div class="scroll stack" data-panel="ai">
-      <p class="note" style="margin-bottom:12px">12월 1일 ~ 20일 주문과 리뷰를 분석한 예시예요.</p>
       <div class="block"><h2>메뉴별 주문</h2>
         <div class="sum-row"><span><b class="rank up">인기</b>런치 오마카세</span><b>206개</b></div>
         <div class="sum-row"><span><b class="rank up">인기</b>디너 오마카세</span><b>150개</b></div>
@@ -147,8 +160,8 @@
         <div class="sum-row"><span><b class="rank">비인기</b>연어 덮밥</span><b>41개</b></div>
       </div>
       <div class="block"><h2>리뷰 요약</h2>
-        <p class="ai-t"><b>좋아요</b>재료가 신선하고 직원이 친절하다는 평이 많아요.</p>
-        <p class="ai-t"><b>아쉬워요</b>주말에는 예약하지 않으면 자리가 없다는 의견이 있어요.</p></div>
+        <p class="ai-t"><b>좋은 점</b>신선한 재료, 친절한 직원</p>
+        <p class="ai-t"><b>아쉬운 점</b>주말 예약 없이 자리 부족</p></div>
       <div class="block"><h2>손님 취향</h2>
         <div class="sum-row"><span>많이 찾는 자리</span><b>2인석 A2</b></div>
         <div class="sum-row"><span>많이 찾는 시간</span><b>토요일 18:00</b></div>
@@ -157,11 +170,10 @@
       <div class="block"><h2>손님 알레르기</h2>
         <div class="sum-row"><span>새우</span><b>12명</b></div>
         <div class="sum-row"><span>밀</span><b>7명</b></div>
-        <div class="sum-row"><span>땅콩</span><b>4명</b></div>
-        <p class="note" style="margin-top:8px">손님 이름은 표시하지 않아요.</p></div>
-      <div class="block"><h2>이렇게 해보세요</h2>
-        <p class="ai-t"><b>새우 없는 오마카세 만들기</b>새우 알레르기 손님이 가장 많고, 인기 메뉴 두 개에 모두 새우가 들어 있어요.</p>
-        <p class="ai-t"><b>연어 덮밥을 점심 메뉴로 알리기</b>주문이 가장 적은 메뉴예요. 점심 할인과 함께 보여주면 좋아요.</p></div>
+        <div class="sum-row"><span>땅콩</span><b>4명</b></div></div>
+      <div class="block"><h2>추천</h2>
+        <p class="ai-t"><b>새우 없는 오마카세 추가</b>새우 알레르기 손님 최다 · 인기 메뉴 2개에 새우 포함</p>
+        <p class="ai-t"><b>연어 덮밥 점심 메뉴 홍보</b>주문 최소 메뉴 · 점심 할인 추천</p></div>
     </div>
   </section>
 
@@ -181,10 +193,10 @@
     <div class="scroll pad">
       <div class="photo-edit"><div class="av lg" id="profile-av"></div><button type="button" data-act="openPhoto">프로필 사진 변경</button></div>
       <div class="field"><label for="p1">닉네임</label><input class="input" id="p1" type="text" placeholder=""></div>
-      <div class="field"><label for="p2">새 비밀번호</label><input class="input" id="p2" type="password" placeholder="바꿀 때만 입력"></div>
-      <div class="field"><label for="p3">새 비밀번호 확인</label><input class="input" id="p3" type="password" placeholder="한 번 더 입력"></div>
-      <div class="field"><label for="p4">이메일</label><input class="input" id="p4" type="email" placeholder=""></div>
-      <div class="field"><label for="p5">전화번호</label><input class="input" id="p5" type="tel" placeholder=""></div>
+      <div class="field"><label for="p2">새 비밀번호</label><input class="input" id="p2" type="password" placeholder="새 비밀번호"></div>
+      <div class="field"><label for="p3">새 비밀번호 확인</label><input class="input" id="p3" type="password" placeholder="비밀번호 확인"></div>
+      <div class="field"><label for="p4">이메일</label><div data-email="p4"></div></div>
+      <div class="field"><label for="p5">전화번호</label><div data-phone="p5"></div></div>
       <div class="field"><label for="p6">사업자등록번호</label><input class="input" id="p6" type="text" placeholder=""></div>
     </div>
     <div class="cta"><button type="button" class="btn pri" data-act="saveProfile">저장</button></div>
@@ -199,28 +211,33 @@
   </section>
 
   <nav class="bnav" aria-label="메뉴">
-    <a href="#bookings"><span class="ic">📅</span>예약</a><a href="#shop"><span class="ic">🏪</span>가게 · 메뉴</a><a href="#seats"><span class="ic">🪑</span>자리</a><a href="#stats"><span class="ic">📊</span>분석</a><a href="#my"><span class="ic">👤</span>마이</a>
+    <a href="#bookings"><span class="ic">📅</span>예약</a><a href="#orders"><span class="ic">🔔</span>주문<b class="nav-n" id="nav-new" hidden></b></a><a href="#shop"><span class="ic">🏪</span>가게</a><a href="#seats"><span class="ic">🪑</span>자리</a><a href="#stats"><span class="ic">📊</span>분석</a><a href="#my"><span class="ic">👤</span>마이</a>
   </nav>
 
-  <div class="dim" id="approve"><div class="sheet" role="dialog" aria-label="예약을 승인할까요?"><div class="grab"></div><h3>예약을 승인할까요?</h3>
+  <div class="dim" id="approve"><div class="sheet" role="dialog" aria-label="예약 승인"><div class="grab"></div><h3>예약 승인</h3>
     <p class="note" id="approve-text"></p>
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="approve">승인</button></div>
   </div></div>
-  <div class="dim" id="reject"><div class="sheet" role="dialog" aria-label="예약을 거절할까요?"><div class="grab"></div><h3>예약을 거절할까요?</h3>
-    <p class="note" id="reject-text" style="margin-bottom:12px"></p>
-    <textarea class="input" id="reject-reason" maxlength="200" placeholder="거절 이유" aria-label="거절 이유"></textarea>
-    <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="reject">거절</button></div>
+  <div class="dim" id="reject"><div class="sheet" role="dialog" aria-labelledby="reject-title"><div class="grab"></div><h3 id="reject-title"></h3>
+    <p class="note" id="reject-text"></p>
+    <p class="refund-note" id="reject-refund"></p>
+    <textarea class="input" id="reject-reason" maxlength="200" placeholder="이유" aria-label="이유"></textarea>
+    <div class="acts"><button type="button" class="btn ghost" data-close>닫기</button><button type="button" class="btn pri" data-act="reject" id="reject-go">거절</button></div>
   </div></div>
-  <div class="dim" id="menu-del"><div class="sheet" role="dialog" aria-label="메뉴를 삭제할까요?"><div class="grab"></div><h3>메뉴를 삭제할까요?</h3>
+  <div class="dim" id="noshow"><div class="sheet" role="dialog" aria-label="노쇼 처리"><div class="grab"></div><h3>노쇼 처리</h3>
+    <p class="note" id="noshow-text"></p><div id="noshow-fee" style="margin-top:12px"></div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>닫기</button><button type="button" class="btn pri" data-act="noShow">노쇼</button></div>
+  </div></div>
+  <div class="dim" id="menu-del"><div class="sheet" role="dialog" aria-label="메뉴 삭제"><div class="grab"></div><h3>메뉴 삭제</h3>
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="deleteMenu">삭제</button></div>
   </div></div>
   <div class="dim" id="option-sheet"><div class="sheet" role="dialog" aria-label="옵션"><div class="grab"></div><h3>옵션</h3>
       <div class="field"><label for="og-name">옵션 이름</label><input class="input" id="og-name" type="text" placeholder="예: 맵기"></div>
-    <label class="choice"><input type="checkbox" id="og-required">꼭 골라야 해요</label><label class="choice"><input type="checkbox" id="og-multiple">여러 개 고를 수 있어요</label>
+    <label class="choice"><input type="checkbox" id="og-required">필수 선택</label><label class="choice"><input type="checkbox" id="og-multiple">여러 개 선택 가능</label>
     <h4>항목과 추가 금액</h4><div id="og-list"></div><button type="button" class="edit" data-act="addChoice">+ 항목 추가</button>
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="saveGroup">저장</button></div>
   </div></div>
-  <div class="dim" id="reply"><div class="sheet" role="dialog" aria-label="답글 쓰기"><div class="grab"></div><h3>답글 쓰기</h3>
+  <div class="dim" id="reply"><div class="sheet" role="dialog" aria-label="답글 작성"><div class="grab"></div><h3>답글 작성</h3>
     <p class="note" id="reply-to" style="margin-bottom:12px"></p>
     <textarea class="input" id="reply-text" maxlength="1000" placeholder="답글 내용" aria-label="답글 내용"></textarea>
     <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button type="button" class="btn pri" data-act="saveReply">등록</button></div>
