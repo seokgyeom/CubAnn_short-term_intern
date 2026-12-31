@@ -301,7 +301,7 @@ setupProfilePhoto(me, () => { avatar($('#my-av'), me); avatar($('#profile-av'), 
 
 /* 회원가입: 입력한 내용만 확인합니다. 중복확인과 실제 가입은 서버가 필요합니다. */
 $('#s-allergy').innerHTML = allergyHtml([], 's-allergy');
-act.signup = () => {
+act.signup = async() => {
   const f = n => $('#s' + n), owner = !$('.only-owner').hidden;
   if (!f(1).value.trim()) return fail(f(1), '아이디를 입력해주세요');
   if (!f(3).value) return fail(f(3), '비밀번호를 입력해주세요');
@@ -312,7 +312,21 @@ act.signup = () => {
   if (!$('input[name="gender"]:checked')) return toast('성별을 골라주세요');
   if (owner && !f(8).value.trim()) return fail(f(8), '가게 이름을 입력해주세요');
   if (owner && !/^\d{3}-?\d{2}-?\d{5}$/.test(f(9).value.trim())) return fail(f(9), '사업자등록번호 10자리를 확인해주세요');
-  toast('입력한 내용을 확인했어요');
+  const id = f(1).value.trim();
+  const res = await fetch('/api/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id,
+      password: f(3).value,
+      name: f(2).value.trim() || id,
+      gender: $('input[name="gender"]:checked').value,
+      birth: f(7).value,
+      role: owner ? 'Owner' : 'Customer',
+    }),
+  });
+  if (!res.ok) return toast((await res.json()).error);
+  toast('회원가입이 끝났어요');
   location.hash = '#login';
 };
 
