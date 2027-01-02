@@ -76,8 +76,8 @@ erDiagram
 ```mermaid 
 erDiagram
     favoite{
-        user_id VARCHAR PK FK "유저 아이디"
-        store_id INT PK FK "가게 아이디"
+        user_id VARCHAR FK "유저 아이디"
+        store_id INT FK "가게 아이디"
     }
 ```
 
