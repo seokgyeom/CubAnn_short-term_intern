@@ -2,15 +2,6 @@
 
 - 데이터 정리 
 1. 고객 데이터 
-- 아이디 -> id VARCHAR(30) PRIMARY KEY 
-- 비밀 번호 -> password VARCHAR(255) (암호화 필요)
-- 이름 -> name VARCHAR(20)
-- 성별 - gender ENUM ('F', 'M')
-- 나이 - age INT(11)
-- 사장 고객 분류 role ENUM ('C', 'B')
-- 핸드폰 번호 phone_number VARCHAR(25)
-- 이메일 email VARCHAR(50)
-
 ```mermaid
 erDiagram
     USER {
@@ -40,13 +31,6 @@ erDiagram
 ```
 
 2. 가게 데이터
-- 아이디 -> id INT PRIMARY KEY
-- 이름 -> name VARCHAR(30)
-- 위치 정보 -> location VARCHAR(100)
-- 사진 
-- 소개 글 -> description TEXT
-- 사장 아이디 -> onwer_id VARCHAR(30) FOREIGN KEY
-
 ```mermaid
 erDiagram
     store {
@@ -69,12 +53,6 @@ erDiagram
 ```
 
 3. 메뉴 데이터
-- 메뉴 아이디
-- 메뉴 명 
-- 메뉴 가격 
-- 메뉴 소개 글
-- 메뉴 사진
-- 가게 아이디
 ```mermaid
 erDiagram
     store{
@@ -85,7 +63,6 @@ erDiagram
         store_id INT FK "가게 아이디"
     }
 ```
-
 ```json
 {
     "id":"001",
@@ -96,18 +73,25 @@ erDiagram
 ```
 
 4. 찜 
-- 유저 아이디
-- 가게 아이디
+```mermaid 
+erDiagram
+    favoite{
+        user_id VARCHAR PK FK "유저 아이디"
+        store_id INT PK FK "가게 아이디"
+    }
+```
 
 5. 알러지
-- 알러지 아이디
-- 알러지 재료 이름
+```mermaid
+erDiagram
+    allergy{
+        id INT PK "알러지 아이디"
+        name VARCHAR "알러지 재료 이름"
+    }
+```
 
 7. 리뷰 데이터
 - 리뷰 댓글
 - 리뷰 점수
  
-8. 찜 데이터
-- 찜 현황
-
  
